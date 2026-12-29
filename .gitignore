@@ -6,6 +6,7 @@
 /dawnprint
 /*.json
 *.png
+!docs/previews/*.png
 .env*
 *.log
 .DS_Store

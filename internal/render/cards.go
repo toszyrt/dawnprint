@@ -64,7 +64,7 @@ body {
 .badges { display: flex; gap: 14px; align-items: center; margin-bottom: 24px }
 .num { background: var(--accent); color: #fff; font-size: 26px; font-weight: 800; padding: 6px 18px; border-radius: 10px }
 .cat { background: var(--accent-soft); color: var(--accent); font-size: 26px; font-weight: 700; padding: 6px 18px; border-radius: 10px }
-h1 { font-family: var(--serif); font-size: 54px; font-weight: 900; line-height: 1.32; margin-bottom: 28px }
+h1 { font-family: var(--serif); font-size: 54px; font-weight: 900; line-height: 1.32; margin-bottom: 28px; text-wrap: balance }
 .quote {
   background: var(--alt); border-left: 8px solid var(--accent); border-radius: 0 16px 16px 0;
   padding: 26px 30px; font-size: 32px; line-height: 1.65; margin-bottom: 28px;

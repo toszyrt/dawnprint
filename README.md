@@ -6,6 +6,46 @@
 
 全程在本地运行，信源和模型都由你挑。程序不把原文链接交给模型，也不替你决定什么该上头条。
 
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/newspaper.png" alt="复古报风预览"><br>
+      <sub>复古铅字报 · <code>newspaper</code></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/juya.png" alt="早茶风预览"><br>
+      <sub>早茶长图 · <code>juya</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/previews/blueprint.png" alt="蓝图主题预览"><br>
+      <sub>蓝图 · <code>blueprint</code></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/previews/ink.png" alt="墨夜主题预览"><br>
+      <sub>墨夜 · <code>ink</code></sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>展开查看单条分享卡片（概览卡与深度单条卡）</summary>
+<br>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/previews/card-overview.png" alt="概览分享卡预览"><br>
+      <sub>封面概览卡 · <code>00-overview.png</code></sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/previews/card-story.png" alt="单条分享卡预览"><br>
+      <sub>深度单条卡 · <code>01.png</code></sub>
+    </td>
+  </tr>
+</table>
+</details>
+
 ## 先印一份看看
 
 需要 Go 1.25 或更新版本。内置的两份示例都是虚构新闻，不需要任何 API 密钥就能离线试跑。
