@@ -1,0 +1,11 @@
+/bin/
+/dist/
+/cards/
+/.ai-brief/
+/ai-brief
+/dawnprint
+/*.json
+*.png
+.env*
+*.log
+.DS_Store

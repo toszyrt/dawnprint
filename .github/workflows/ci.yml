@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run tests and static analysis
+        run: |
+          go test -race -count=1 ./...
+          go vet ./...
+      - name: Build binary
+        run: make build
+      - name: Verify offline pipeline
+        run: |
+          ./bin/dawnprint init > /tmp/dawnprint.json
+          ./bin/dawnprint sources -config /tmp/dawnprint.json -json > /tmp/sources.json
+          ./bin/dawnprint demo -sample juya -format markdown > /tmp/demo.md
+          ./bin/dawnprint demo -sample juya -format wechat > /tmp/demo.wechat.html
+          ./bin/dawnprint demo -sample juya -format html -theme blueprint > /tmp/demo.html
+          ./bin/dawnprint run -from-edition examples/juya-demo.json -editions /tmp/editions -site /tmp/dist -cards /tmp/cards > /tmp/report.json
+          ./bin/dawnprint illustrate -dry-run < examples/juya-demo.json > /tmp/illustrate-plan.json
+          ./bin/dawnprint notify -channel feishu -dry-run < examples/juya-demo.json > /tmp/notify-payload.json

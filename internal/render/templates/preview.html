@@ -1,0 +1,61 @@
+{{define "source"}}<a href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Publisher}}</a>{{end}}
+{{define "toolbar"}}
+<nav aria-label="早报工具">
+  <strong>内部试稿</strong>
+  <span>{{.ISODate}}</span>
+  <a href="/brief.json?date={{.ISODate}}">JSON</a>
+  <button type="button" data-date="{{.ISODate}}">保存长图</button>
+  <output role="status"></output>
+</nav>
+{{end}}
+{{define "previewStyle"}}
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+body.view {width:auto;background:#e3dac6}
+nav,.reader {max-width:780px;margin:auto;color:var(--ink);background-color:var(--paper)}
+nav {display:flex;align-items:center;gap:16px;padding:10px clamp(14px,4vw,36px);font:14px/1.5 var(--sans);
+  position:sticky;top:0;z-index:1;border-bottom:1px solid #71523b42}
+nav strong {color:var(--red);letter-spacing:.06em}
+nav span {font-variant-numeric:tabular-nums;color:#71523b;margin-right:auto}
+nav button {font:inherit;cursor:pointer;background:var(--ink);color:var(--paper);border:none;padding:8px 14px;border-radius:3px}
+nav button:hover {background:var(--red)}
+nav button:disabled {opacity:.65;cursor:progress}
+nav output:not(:empty) {position:absolute;top:100%;right:0;background:var(--paper);color:var(--red);padding:8px 14px}
+.view a {color:inherit;text-underline-offset:3px;text-decoration-color:#71523b88}
+.view a:hover {color:var(--red);text-decoration-color:currentColor}
+.reader {padding:clamp(16px,4.5vw,36px);font:18px/1.8 var(--sans);box-shadow:0 8px 28px #39251910}
+.reader header {gap:2%;border-width:7px 0 3px;padding:10px 0}
+.reader .mark {width:16%;height:auto}
+.reader h1 {font-size:min(11vw,92px);-webkit-text-stroke:.018em}
+.reader h1 i {font-size:1em;margin-right:.16em}
+.reader .subtitle {font-size:min(2vw,16px);margin-top:.45em}
+.reader .calendar {flex-basis:24%;padding:4px;border-width:2px}
+.reader time {font-size:clamp(10px,3vw,21px);padding-bottom:3px}
+.reader .week {font-size:clamp(12px,3.5vw,25px);padding:2px}
+.reader .edition {font-size:clamp(10px,2.5vw,15px)}
+.reader .strip,.reader footer {font-size:14px}
+.reader .strip {padding:12px 0}
+.reader .banner {font-size:clamp(25px,6vw,44px);padding:.5em;-webkit-text-stroke:.012em}
+.reader .art {border-width:2px;margin:9px 0 14px}
+.reader .lead p {font-size:1.17em;line-height:1.65}
+.reader .credit {font-size:14px;margin-top:8px}
+.reader .credit a::after {content:" ↗"}
+.reader section {margin-top:28px}
+.reader h2 {font-size:19px;gap:12px}
+.reader h2 span {padding:7px 12px}
+.reader h2::after {height:5px;border-width:4px 0 1px}
+.reader h3 {font-size:1.3em;margin-bottom:8px;-webkit-text-stroke:.01em}
+.reader article {padding-top:18px}
+.reader article + article {margin-top:18px;border-width:1px}
+.reader footer {border-width:6px;padding-top:16px}
+@media(max-width:540px) {
+  nav {gap:10px;font-size:13px}
+  nav button {padding:8px 10px}
+  .reader {font-size:16px}
+  .reader .calendar {border-width:1px;padding:2px}
+  .reader .strip,.reader footer {font-size:12px}
+  .reader .credit {font-size:13px}
+}
+</style>
+{{end}}

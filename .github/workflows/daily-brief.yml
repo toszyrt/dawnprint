@@ -1,0 +1,68 @@
+name: Daily AI Brief
+
+on:
+  schedule:
+    # 07:00 Asia/Shanghai (23:00 UTC)
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Generation mode (deep or brief)"
+        default: "deep"
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build Dawnprint
+        run: make build
+
+      - name: Run daily brief pipeline
+        env:
+          AI_BRIEF_ENDPOINT: ${{ secrets.AI_BRIEF_ENDPOINT }}
+          AI_BRIEF_MODEL: ${{ secrets.AI_BRIEF_MODEL }}
+          AI_BRIEF_API_KEY: ${{ secrets.AI_BRIEF_API_KEY }}
+          AI_BRIEF_NOTIFY_WEBHOOK: ${{ secrets.AI_BRIEF_NOTIFY_WEBHOOK }}
+          AI_BRIEF_TELEGRAM_TOKEN: ${{ secrets.AI_BRIEF_TELEGRAM_TOKEN }}
+          AI_BRIEF_TELEGRAM_CHAT_ID: ${{ secrets.AI_BRIEF_TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -m 700 -p .ai-brief
+          chmod 700 .ai-brief
+          ARGS="-state .ai-brief -editions editions -site dist -v"
+          if [ -f dawnprint.json ]; then ARGS="$ARGS -config dawnprint.json"; fi
+          if [ -n "${{ github.event.inputs.mode }}" ]; then ARGS="$ARGS -mode ${{ github.event.inputs.mode }}"; fi
+          if [ -n "$AI_BRIEF_NOTIFY_WEBHOOK" ] || [ -n "$AI_BRIEF_TELEGRAM_TOKEN" ]; then
+            ARGS="$ARGS -notify"
+            if [ -n "${{ vars.AI_BRIEF_NOTIFY_CHANNEL }}" ]; then
+              ARGS="$ARGS -channel ${{ vars.AI_BRIEF_NOTIFY_CHANNEL }}"
+            fi
+          fi
+          ./bin/dawnprint run $ARGS > /tmp/run-report.json
+          cat /tmp/run-report.json
+
+      - name: Commit daily archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add editions/
+          git diff --cached --quiet || git commit -m "chore(brief): publish daily AI brief"
+          git push
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4

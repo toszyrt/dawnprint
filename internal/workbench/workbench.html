@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dawnprint · 晨印本地审稿台</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0 }
+:root {
+  --bg: #f4efe6; --panel: #fffdf9; --alt: #faf4e9; --ink: #241e18; --muted: #706050;
+  --accent: #c85a17; --accent-soft: #f6e4d2; --sage: #2d6a4f; --sage-soft: #ecf6f0; --border: #e3d8c6; --danger: #b42318;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+html, body { height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px }
+body { display: flex; flex-direction: column }
+.bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+}
+.bar h1 { font-size: 16px; font-weight: 800; color: var(--accent); margin-right: auto }
+.status { font-size: 12.5px; color: var(--sage); margin-right: 6px }
+.status.err { color: var(--danger) }
+.btn {
+  font: inherit; font-size: 12.5px; padding: 6px 11px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--alt); color: var(--ink);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent) }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600 }
+.btn.primary:hover { filter: brightness(1.06); color: #fff }
+.btn.sage { background: var(--sage); color: #fff; border-color: var(--sage); font-weight: 600 }
+.btn.sm { padding: 3px 7px; font-size: 11.5px }
+.btn.danger { color: var(--danger) }
+.workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: 490px 1fr; overflow: hidden }
+@media (max-width: 960px) { .workspace { grid-template-columns: 1fr; overflow: auto } }
+.editor {
+  background: var(--panel); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.left-tabs {
+  display: flex; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--alt);
+}
+.left-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 40px }
+.meta-box {
+  background: var(--alt); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; margin-bottom: 14px; display: grid; gap: 8px;
+}
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; font-weight: 600 }
+input, textarea, select {
+  width: 100%; font: inherit; font-size: 13px; padding: 6px 8px;
+  border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--ink);
+}
+textarea { resize: vertical; min-height: 54px; line-height: 1.5 }
+.card {
+  border: 1px solid var(--border); border-radius: 12px; background: #fff;
+  margin-bottom: 10px; overflow: hidden;
+}
+.card-head {
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px;
+  background: var(--alt); border-bottom: 1px solid var(--border);
+}
+.card-num { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px }
+.card-title-preview { flex: 1; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.card-body { padding: 10px; display: grid; gap: 8px }
+.card.collapsed .card-body { display: none }
+.cand-card {
+  border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin-bottom: 9px; background: #fff;
+}
+.cand-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px }
+.cand-src { font-size: 11.5px; color: var(--accent); font-weight: 700 }
+.cand-picked { font-size: 11px; background: var(--sage-soft); color: var(--sage); padding: 1px 7px; border-radius: 999px; font-weight: 700 }
+.cand-title { font-weight: 700; font-size: 13.5px; margin-bottom: 4px }
+.cand-sum { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 8px }
+.cand-actions { display: flex; gap: 8px; align-items: center }
+.cand-actions a { font-size: 12px; color: var(--accent); text-decoration: none; margin-left: auto }
+.preview-pane { display: flex; flex-direction: column; min-height: 0; background: var(--bg) }
+.tabs {
+  display: flex; gap: 6px; align-items: center; padding: 8px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.tab {
+  font: inherit; font-size: 12.5px; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--alt); color: var(--muted);
+}
+.tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700 }
+.preview-stage { flex: 1; min-height: 0; position: relative; overflow: hidden }
+iframe { width: 100%; height: 100%; border: none; background: #fff }
+pre.md-view {
+  width: 100%; height: 100%; overflow: auto; padding: 20px; margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.65;
+  white-space: pre-wrap; background: #181a20; color: #ece8df; display: none;
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Dawnprint · 晨印审稿台</h1>
+  <span class="status" id="status">就绪</span>
+  <button type="button" class="btn" id="btn-export-json">下载 JSON</button>
+  <button type="button" class="btn" id="btn-copy-md">复制 Markdown</button>
+  <button type="button" class="btn sage" id="btn-copy-wx">一键复制公众号排版</button>
+  <button type="button" class="btn" id="btn-png">导出长图 PNG</button>
+  <button type="button" class="btn primary" id="btn-save">保存 JSON</button>
+</header>
+<div class="workspace">
+  <section class="editor">
+    <div class="left-tabs">
+      <button type="button" class="tab active" data-left="edit" id="tab-edit">早报编辑</button>
+      <button type="button" class="tab" data-left="cands" id="tab-cands" style="display:none">候选池</button>
+    </div>
+    <div class="left-scroll" id="pane-edit">
+      <div class="meta-box">
+        <div class="row">
+          <div><label>早报名称</label><input id="ed-title" placeholder="晨印 AI 早报"></div>
+          <div><label>日期 (YYYY-MM-DD)</label><input id="ed-date"></div>
+        </div>
+        <div><label>副标题 / Slogan</label><input id="ed-tagline" placeholder="聚焦大模型、开发生态与前沿产品动态"></div>
+      </div>
+      <div id="articles"></div>
+      <button type="button" class="btn" id="btn-add" style="width:100%;margin-top:4px">+ 新增一条新闻</button>
+    </div>
+    <div class="left-scroll" id="pane-cands" style="display:none">
+      <input id="cand-search" type="search" placeholder="搜索候选标题、摘要或来源…" style="margin-bottom:12px">
+      <div id="cand-list"></div>
+    </div>
+  </section>
+  <section class="preview-pane">
+    <div class="tabs">
+      <button type="button" class="tab active" data-mode="juya">橘鸦早茶</button>
+      <button type="button" class="tab" data-mode="blueprint">蓝图极简</button>
+      <button type="button" class="tab" data-mode="newspaper">晨印复古报</button>
+      <button type="button" class="tab" data-mode="ink">墨夜极简</button>
+      <button type="button" class="tab" data-mode="wechat">微信公众号</button>
+      <button type="button" class="tab" data-mode="markdown">Markdown</button>
+    </div>
+    <div class="preview-stage">
+      <iframe id="frame" sandbox="allow-same-origin allow-scripts"></iframe>
+      <pre class="md-view" id="md-view"></pre>
+    </div>
+  </section>
+</div>
+<script>
+const DEFAULT_CATEGORIES = ["要闻", "模型发布", "开发生态", "产品应用", "技术与洞察", "行业动态", "前瞻与传闻"];
+let edition = null;
+let candidates = [];
+let mode = "juya";
+let timer = null;
+let collapsed = new Set();
+
+const statusEl = document.getElementById("status");
+const articlesEl = document.getElementById("articles");
+const candListEl = document.getElementById("cand-list");
+const frame = document.getElementById("frame");
+const mdView = document.getElementById("md-view");
+
+function setStatus(msg, isErr = false) {
+  statusEl.textContent = msg;
+  statusEl.className = isErr ? "status err" : "status";
+}
+
+function getCategories() {
+  const base = (edition && edition.categories && edition.categories.length >= 2) ? edition.categories : DEFAULT_CATEGORIES;
+  const set = new Set(base);
+  if (edition && edition.articles) edition.articles.forEach(a => { if (a.category) set.add(a.category); });
+  return Array.from(set);
+}
+
+function formatTableText(tbl) {
+  if (!tbl || !tbl.headers || !tbl.headers.length) return "";
+  return [tbl.headers.join(" | "), ...(tbl.rows || []).map(r => r.join(" | "))].join("\n");
+}
+
+function parseTableText(raw) {
+  const lines = raw.split("\n").map(s => s.trim()).filter(Boolean);
+  if (lines.length < 2) return undefined;
+  const headers = lines[0].split("|").map(s => s.trim()).filter(Boolean);
+  if (headers.length < 2) return undefined;
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cells = lines[i].split("|").map(s => s.trim());
+    if (cells.length === headers.length && cells.every(Boolean)) rows.push(cells);
+  }
+  return rows.length ? { headers, rows } : undefined;
+}
+
+function formatSourcesText(srcs) {
+  if (!srcs || !srcs.length) return "";
+  return srcs.map(s => `${s.publisher} | ${s.url}`).join("\n");
+}
+
+function parseSourcesText(raw) {
+  const out = [];
+  raw.split("\n").forEach(line => {
+    const idx = line.indexOf("|");
+    if (idx <= 0) return;
+    const pub = line.slice(0, idx).trim();
+    const u = line.slice(idx + 1).trim();
+    if (pub && u.startsWith("https://")) out.push({ publisher: pub, url: u });
+  });
+  return out.length ? out : undefined;
+}
+
+function schedulePreview() {
+  clearTimeout(timer);
+  timer = setTimeout(refreshPreview, 250);
+}
+
+function syncMeta() {
+  document.getElementById("ed-title").value = edition.title || "";
+  document.getElementById("ed-date").value = edition.date || "";
+  document.getElementById("ed-tagline").value = edition.tagline || "";
+  document.getElementById("tab-edit").textContent = `早报编辑 (${edition.articles.length})`;
+}
+
+function renderEditor() {
+  syncMeta();
+  const cats = getCategories();
+  articlesEl.innerHTML = "";
+  edition.articles.forEach((a, idx) => {
+    const card = document.createElement("div");
+    card.className = "card" + (collapsed.has(idx) ? " collapsed" : "");
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `
+      <span class="card-num">#${idx + 1}</span>
+      <span class="card-title-preview"></span>
+      <button type="button" class="btn sm" data-act="toggle">${collapsed.has(idx) ? "展开" : "收起"}</button>
+      <button type="button" class="btn sm" data-act="up">↑</button>
+      <button type="button" class="btn sm" data-act="down">↓</button>
+      <button type="button" class="btn sm" data-act="lead">头条</button>
+      <button type="button" class="btn sm danger" data-act="del">删</button>
+    `;
+    head.querySelector(".card-title-preview").textContent = a.title || "(未命名)";
+    head.addEventListener("click", (ev) => {
+      const act = ev.target.dataset.act;
+      if (!act) return;
+      if (act === "toggle") {
+        collapsed.has(idx) ? collapsed.delete(idx) : collapsed.add(idx);
+        renderEditor();
+      } else if (act === "up" && idx > 0) {
+        [edition.articles[idx - 1], edition.articles[idx]] = [edition.articles[idx], edition.articles[idx - 1]];
+        edition.overview = edition.articles.map(x => x.title);
+        renderEditor(); schedulePreview();
+      } else if (act === "down" && idx < edition.articles.length - 1) {
+        [edition.articles[idx + 1], edition.articles[idx]] = [edition.articles[idx], edition.articles[idx + 1]];
+        edition.overview = edition.articles.map(x => x.title);
+        renderEditor(); schedulePreview();
+      } else if (act === "lead") {
+        const [item] = edition.articles.splice(idx, 1);
+        item.category = cats[0];
+        edition.articles.unshift(item);
+        edition.overview = edition.articles.map(x => x.title);
+        renderEditor(); schedulePreview();
+      } else if (act === "del") {
+        edition.articles.splice(idx, 1);
+        edition.overview = edition.articles.map(x => x.title);
+        renderEditor(); renderCandidates(); schedulePreview();
+      }
+    });
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+    const catOpts = cats.map(c => `<option value="${c}" ${a.category === c ? "selected" : ""}>${c}</option>`).join("");
+    body.innerHTML = `
+      <div class="row">
+        <div><label>分类</label><select data-f="category">${catOpts}</select></div>
+        <div><label>主来源</label><input data-f="publisher"></div>
+      </div>
+      <div><label>标题</label><input data-f="title"></div>
+      <div><label>导语 / 摘要</label><textarea data-f="summary"></textarea></div>
+      <div><label>深度正文（可选）</label><textarea data-f="body" placeholder="支持多段落换行"></textarea></div>
+      <div><label>关键要点（每行一条，可选）</label><textarea data-f="key_points" placeholder="每行一条关键点"></textarea></div>
+      <div><label>对比表格（首行表头，列用 | 分隔，可选）</label><textarea data-f="table" placeholder="规格项 | 参数&#10;上下文 | 256K"></textarea></div>
+      <div><label>编辑点评（可选）</label><input data-f="commentary" placeholder="一句话点明对开发者或行业的影响"></div>
+      <div class="row">
+        <div><label>主原文链接 (HTTPS)</label><input data-f="url"></div>
+        <div><label>配图链接 (HTTPS，可选)</label><input data-f="image_url" placeholder="https://..."></div>
+      </div>
+      <div><label>补充佐证来源（每行：媒体名 | https://...，可选）</label><textarea data-f="sources" placeholder="TechReview | https://..."></textarea></div>
+    `;
+    body.querySelector('[data-f="publisher"]').value = a.publisher || "";
+    body.querySelector('[data-f="title"]').value = a.title || "";
+    body.querySelector('[data-f="summary"]').value = a.summary || "";
+    body.querySelector('[data-f="body"]').value = a.body || "";
+    body.querySelector('[data-f="key_points"]').value = (a.key_points || []).join("\n");
+    body.querySelector('[data-f="table"]').value = formatTableText(a.table);
+    body.querySelector('[data-f="commentary"]').value = a.commentary || "";
+    body.querySelector('[data-f="url"]').value = a.url || "";
+    body.querySelector('[data-f="image_url"]').value = a.image_url || "";
+    body.querySelector('[data-f="sources"]').value = formatSourcesText(a.sources);
+
+    body.addEventListener("input", (ev) => {
+      const f = ev.target.dataset.f;
+      if (!f) return;
+      const val = ev.target.value;
+      if (f === "key_points") {
+        const lines = val.split("\n").map(s => s.trim()).filter(Boolean);
+        a.key_points = lines.length ? lines : undefined;
+      } else if (f === "table") {
+        a.table = parseTableText(val);
+      } else if (f === "sources") {
+        a.sources = parseSourcesText(val);
+      } else if (f === "body" || f === "commentary" || f === "image_url") {
+        a[f] = val.trim() ? val.trim() : undefined;
+      } else {
+        a[f] = val;
+      }
+      if (f === "title") head.querySelector(".card-title-preview").textContent = val || "(未命名)";
+      edition.overview = edition.articles.map(x => x.title);
+      schedulePreview();
+    });
+
+    card.append(head, body);
+    articlesEl.append(card);
+  });
+}
+
+function renderCandidates() {
+  if (!candidates.length) return;
+  const tab = document.getElementById("tab-cands");
+  tab.style.display = "";
+  tab.textContent = `候选池 (${candidates.length})`;
+  const q = (document.getElementById("cand-search").value || "").trim().toLowerCase();
+  const pickedURLs = new Set((edition.articles || []).map(a => a.url));
+  candListEl.innerHTML = "";
+  candidates.forEach(c => {
+    const hay = `${c.source} ${c.title} ${c.summary}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const isPicked = pickedURLs.has(c.url);
+    const el = document.createElement("div");
+    el.className = "cand-card";
+    el.innerHTML = `
+      <div class="cand-top"><span class="cand-src"></span>${isPicked ? '<span class="cand-picked">已入选</span>' : ""}</div>
+      <div class="cand-title"></div>
+      <div class="cand-sum"></div>
+      <div class="cand-actions">
+        <button type="button" class="btn sm ${isPicked ? "" : "primary"}" ${isPicked ? "disabled" : ""}>${isPicked ? "已在早报中" : "+ 加入早报"}</button>
+        <a target="_blank" rel="noopener noreferrer">查看原文 ↗</a>
+      </div>
+    `;
+    el.querySelector(".cand-src").textContent = c.source;
+    el.querySelector(".cand-title").textContent = c.title;
+    el.querySelector(".cand-sum").textContent = c.summary || "(无摘要)";
+    el.querySelector("a").href = c.url;
+    const addBtn = el.querySelector("button");
+    if (!isPicked) {
+      addBtn.addEventListener("click", () => {
+        const cats = getCategories();
+        edition.articles.push({
+          title: c.title,
+          category: cats[Math.min(1, cats.length - 1)],
+          summary: (c.summary && c.summary.length >= 12) ? c.summary : `来自 ${c.source} 的最新动态，请结合原文补充具体事实与变化要点。`,
+          publisher: c.source,
+          url: c.url,
+        });
+        edition.overview = edition.articles.map(x => x.title);
+        collapsed.delete(edition.articles.length - 1);
+        renderEditor();
+        renderCandidates();
+        schedulePreview();
+        setStatus("已从候选池加入早报");
+      });
+    }
+    candListEl.append(el);
+  });
+}
+
+async function fetchRendered(fmt, theme) {
+  const res = await fetch(`/api/preview?format=${encodeURIComponent(fmt)}&theme=${encodeURIComponent(theme)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(edition),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(text || "渲染失败");
+  return text;
+}
+
+async function refreshPreview() {
+  try {
+    let fmt = "html", theme = mode;
+    if (mode === "wechat" || mode === "markdown") { fmt = mode; theme = "juya"; }
+    const out = await fetchRendered(fmt, theme);
+    if (mode === "markdown") {
+      frame.style.display = "none";
+      mdView.style.display = "block";
+      mdView.textContent = out;
+    } else {
+      mdView.style.display = "none";
+      frame.style.display = "block";
+      frame.srcdoc = mode === "wechat"
+        ? `<!doctype html><html><head><meta charset="utf-8"><style>body{background:#f5f5f5;padding:16px;margin:0}main{background:#fff;max-width:680px;margin:0 auto;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}</style></head><body><main>${out}</main></body></html>`
+        : out;
+    }
+    setStatus("预览已更新");
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+document.querySelectorAll("[data-left]").forEach(btn => btn.addEventListener("click", () => {
+  const target = btn.dataset.left;
+  document.querySelectorAll("[data-left]").forEach(b => b.classList.toggle("active", b === btn));
+  document.getElementById("pane-edit").style.display = target === "edit" ? "" : "none";
+  document.getElementById("pane-cands").style.display = target === "cands" ? "" : "none";
+}));
+document.getElementById("cand-search").addEventListener("input", renderCandidates);
+
+document.getElementById("ed-title").addEventListener("input", e => { edition.title = e.target.value.trim() || undefined; schedulePreview(); });
+document.getElementById("ed-date").addEventListener("input", e => { edition.date = e.target.value.trim(); schedulePreview(); });
+document.getElementById("ed-tagline").addEventListener("input", e => { edition.tagline = e.target.value.trim() || undefined; schedulePreview(); });
+
+document.getElementById("btn-add").addEventListener("click", () => {
+  const cats = getCategories();
+  edition.articles.push({
+    title: "新增 AI 新闻标题",
+    category: cats[Math.min(1, cats.length - 1)],
+    summary: "在此补充具体事实、变化要点与适用条件，至少十二个中文字符。",
+    publisher: "示例来源",
+    url: "https://example.org/new-item",
+  });
+  edition.overview = edition.articles.map(x => x.title);
+  renderEditor();
+  schedulePreview();
+});
+
+document.querySelectorAll(".preview-pane .tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    mode = tab.dataset.mode;
+    document.querySelectorAll(".preview-pane .tab").forEach(t => t.classList.toggle("active", t === tab));
+    refreshPreview();
+  });
+});
+
+document.getElementById("btn-export-json").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(edition, null, 2) + "\n"], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${edition.date || "brief"}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  setStatus("已下载 JSON");
+});
+
+document.getElementById("btn-save").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(edition),
+    });
+    const text = await res.text();
+    if (!res.ok) throw new Error(text);
+    setStatus("已保存到 JSON 文件");
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+});
+
+document.getElementById("btn-copy-md").addEventListener("click", async () => {
+  try {
+    const md = await fetchRendered("markdown", "juya");
+    await navigator.clipboard.writeText(md);
+    setStatus("Markdown 已复制到剪贴板");
+  } catch (err) {
+    setStatus("复制失败：" + err.message, true);
+  }
+});
+
+document.getElementById("btn-copy-wx").addEventListener("click", async () => {
+  try {
+    const html = await fetchRendered("wechat", "juya");
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([html], { type: "text/plain" }),
+      })]);
+    } else {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      box.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.append(box);
+      const sel = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(box);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand("copy");
+      sel.removeAllRanges();
+      box.remove();
+    }
+    setStatus("公众号排版已复制，可直接粘贴到微信公众平台");
+  } catch (err) {
+    setStatus("复制失败：" + err.message, true);
+  }
+});
+
+document.getElementById("btn-png").addEventListener("click", async () => {
+  try {
+    setStatus("正在渲染 PNG 长图…");
+    const theme = (mode === "newspaper" || mode === "blueprint" || mode === "ink") ? mode : "juya";
+    const res = await fetch(`/api/png?theme=${encodeURIComponent(theme)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(edition),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `dawnprint-${edition.date || "brief"}-${theme}.png`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    setStatus("PNG 长图已导出");
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+});
+
+(async () => {
+  const [edRes, candRes] = await Promise.all([fetch("/api/edition"), fetch("/api/candidates")]);
+  edition = await edRes.json();
+  candidates = await candRes.json();
+  edition.articles.forEach((_, i) => { if (i > 0) collapsed.add(i); });
+  renderEditor();
+  renderCandidates();
+  refreshPreview();
+})();
+</script>
+</body>
+</html>

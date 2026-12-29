@@ -1,0 +1,49 @@
+{
+  "title": "晨印 AI 早报",
+  "tagline": "聚焦大模型、开发生态与前沿产品动态",
+  "timezone": "Asia/Shanghai",
+  "cutoff_hour": 7,
+  "sources": {
+    "include_builtin_official": true,
+    "include_third_party_indexes": false,
+    "extra_rss": [
+      {
+        "name": "OpenAI Engineering",
+        "url": "https://openai.com/news/rss.xml"
+      }
+    ],
+    "disable": [
+      "arXiv cs.AI"
+    ],
+    "proxy": ""
+  },
+  "model": {
+    "endpoint": "",
+    "model": "",
+    "mode": "deep",
+    "limit": 15,
+    "disable_thinking": false,
+    "prompt_file": "",
+    "fetch_full_text": true
+  },
+  "editorial": {
+    "categories": [
+      "要闻",
+      "模型发布",
+      "开发生态",
+      "产品应用",
+      "技术与洞察",
+      "行业动态",
+      "前瞻与传闻"
+    ]
+  },
+  "site": {
+    "base_url": "https://your-name.github.io/dawnprint",
+    "description": "开源 AI 早报与多端归档站",
+    "default_theme": "juya"
+  },
+  "notify": {
+    "channel": "feishu",
+    "site_url": "https://your-name.github.io/dawnprint"
+  }
+}
