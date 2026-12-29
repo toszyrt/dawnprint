@@ -24,7 +24,7 @@ import (
 	"github.com/toszyrt/dawnprint/internal/workbench"
 )
 
-const usage = `Dawnprint · 晨印 — 开源 AI 早报生产与多端发布引擎
+const usage = `Dawnprint · 晨印 AI 早报
 
 用法  dawnprint <命令> [选项]
 
