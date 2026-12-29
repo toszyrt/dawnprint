@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+{{if .Interactive}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="{{.Description}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{.Title}} · {{.Date}}">
+<meta property="og:description" content="{{.Description}}">
+{{if .CanonicalURL}}<meta property="og:url" content="{{.CanonicalURL}}">{{end}}
+{{if .CoverImage}}<meta property="og:image" content="{{.CoverImage}}">{{end}}
+<meta name="twitter:card" content="summary_large_image">
+{{if .RSSURL}}<link rel="alternate" type="application/rss+xml" title="{{.Title}}" href="{{.RSSURL}}">{{end}}{{end}}
+<title>{{.Title}} · {{.Date}}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root {
+  --bg: #f8f8f6;
+  --tint: #eff1f5;
+  --ink: #111315;
+  --muted: #5b6270;
+  --accent: #1646c7;
+  --rule: #d5d9e0;
+  --sans: "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+{{if not .Interactive}}
+body { width: 1080px; font-size: 27px; line-height: 1.7 }
+.page { padding: 54px 62px 64px }
+.mast { grid-template-columns: 1fr 290px; margin-bottom: 36px }
+.mast-left { padding: 24px 28px 26px 0 }
+.mast-kicker { font-size: 17px; margin-bottom: 12px }
+.mast h1 { font-size: 64px; line-height: 1.06 }
+.mast-tag { font-size: 22px; margin-top: 14px }
+.ledger { font-size: 19px }
+.ledger-row { padding: 11px 0 11px 22px }
+.index-box { margin-bottom: 44px }
+.index-head { padding: 12px 18px; font-size: 18px }
+.index-grid { grid-template-columns: 1fr 1fr }
+.index-item { padding: 14px 18px; gap: 14px; font-size: 22px; line-height: 1.44 }
+.index-num { font-size: 20px }
+.story { grid-template-columns: 176px 1fr; gap: 32px; padding: 36px 0 }
+.gutter-num { font-size: 46px }
+.gutter-cat { font-size: 20px; margin-top: 10px }
+.gutter-pub { font-size: 18px; margin-top: 12px }
+.story h2 { font-size: 38px; line-height: 1.3; margin-bottom: 18px }
+.lead { font-size: 27px; line-height: 1.64; padding: 16px 20px; margin-bottom: 20px }
+.prose p { font-size: 25px; line-height: 1.76; margin-bottom: 14px }
+.kps { margin: 18px 0 }
+.kps li { font-size: 24px; line-height: 1.6; padding: 8px 0 8px 26px }
+.tbl { font-size: 22px; margin: 20px 0 }
+.tbl th, .tbl td { padding: 11px 12px }
+.note { padding: 14px 18px; margin-top: 18px; font-size: 23px; line-height: 1.62 }
+.sources { font-size: 19px; margin-top: 16px }
+.foot { font-size: 18px; padding-top: 22px; margin-top: 14px }
+{{else}}
+body { font-size: 15.5px; line-height: 1.75 }
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg); border-bottom: 1px solid var(--ink);
+}
+.bar-in {
+  max-width: 920px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.bar-brand { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ink); text-decoration: none; margin-right: auto; letter-spacing: .08em }
+.bar-btn {
+  font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none;
+  background: none; border: 1px solid var(--rule); padding: 3px 9px; cursor: pointer;
+}
+.bar-btn:hover { border-color: var(--accent); color: var(--accent) }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  background: var(--ink); color: #fff; padding: 8px 14px; font-family: var(--mono); font-size: 12px;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1 }
+.page { max-width: 920px; margin: 0 auto; padding: 30px 24px 72px }
+.mast { grid-template-columns: 1fr 220px; margin-bottom: 28px }
+.mast-left { padding: 18px 20px 20px 0 }
+.mast-kicker { font-size: 11px; margin-bottom: 8px }
+.mast h1 { font-size: clamp(28px, 4.5vw, 42px); line-height: 1.1 }
+.mast-tag { font-size: 14px; margin-top: 10px }
+.ledger { font-size: 12px }
+.ledger-row { padding: 8px 0 8px 16px }
+.quick-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px }
+.index-box { margin-bottom: 30px }
+.index-head { padding: 8px 14px; font-size: 11.5px }
+.index-grid { grid-template-columns: 1fr 1fr }
+.index-item { padding: 10px 14px; gap: 10px; font-size: 14px; line-height: 1.48 }
+.index-num { font-size: 12.5px }
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px }
+.chip {
+  font-family: var(--mono); font-size: 12px; padding: 4px 10px;
+  border: 1px solid var(--rule); background: none; color: var(--muted); cursor: pointer;
+}
+.chip.active, .chip:hover { border-color: var(--accent); color: var(--accent); background: #edf2ff }
+.story { grid-template-columns: 142px 1fr; gap: 24px; padding: 26px 0; scroll-margin-top: 58px }
+.story.focused { background: #f0f4ff }
+.gutter-num { font-size: 28px }
+.gutter-cat { font-size: 12.5px; margin-top: 6px }
+.gutter-pub { font-size: 12px; margin-top: 6px }
+.story h2 { font-size: clamp(20px, 2.8vw, 24px); line-height: 1.36; margin-bottom: 12px }
+.lead { font-size: 15.5px; line-height: 1.68; padding: 12px 14px; margin-bottom: 14px }
+.prose p { font-size: 15px; line-height: 1.78; margin-bottom: 10px }
+.kps { margin: 14px 0 }
+.kps li { font-size: 14px; line-height: 1.62; padding: 5px 0 5px 18px }
+.tbl { font-size: 13.5px; margin: 14px 0 }
+.tbl th, .tbl td { padding: 8px 10px }
+.note { padding: 10px 14px; margin-top: 14px; font-size: 13.5px; line-height: 1.65 }
+.sources { font-size: 12.5px; margin-top: 12px }
+.foot { font-size: 12px; padding-top: 18px; margin-top: 12px }
+@media (max-width: 720px) {
+  .mast, .index-grid, .story { grid-template-columns: 1fr }
+  .ledger { border-left: none; border-top: 1px solid var(--ink) }
+  .ledger-row { padding-left: 0 }
+  .gutter { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap }
+}
+{{end}}
+
+.mast {
+  display: grid;
+  border-top: 4px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+.mast-kicker { font-family: var(--mono); color: var(--accent); letter-spacing: .16em; font-weight: 700 }
+.mast h1 { font-weight: 900; letter-spacing: -.01em; color: var(--ink) }
+.mast-tag { color: var(--muted) }
+.ledger {
+  border-left: 1px solid var(--ink);
+  font-family: var(--mono);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.ledger-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger-row:last-child { border-bottom: none }
+.ledger-k { color: var(--muted); letter-spacing: .1em }
+.ledger-v { color: var(--ink); font-weight: 700 }
+
+.index-box { border: 1px solid var(--ink) }
+.index-head {
+  background: var(--ink); color: #fff; font-family: var(--mono);
+  letter-spacing: .16em; font-weight: 700; display: flex; justify-content: space-between;
+}
+.index-grid { display: grid }
+.index-item {
+  display: flex; align-items: baseline;
+  border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule);
+}
+.index-item:nth-child(2n) { border-right: none }
+.index-item:nth-last-child(-n+2) { border-bottom: none }
+.index-num { font-family: var(--mono); color: var(--accent); font-weight: 700; flex-shrink: 0 }
+.index-item a { color: var(--ink); text-decoration: none }
+.index-item a:hover { color: var(--accent) }
+
+.story {
+  display: grid; align-items: start;
+  border-bottom: 1px solid var(--rule);
+}
+.story:last-of-type { border-bottom: none }
+.gutter-num { font-family: var(--mono); font-weight: 800; color: var(--accent); line-height: 1; text-decoration: none; display: block }
+.gutter-cat {
+  font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px;
+}
+.gutter-cat::before { content: ""; width: 8px; height: 8px; background: var(--accent); display: inline-block; flex-shrink: 0 }
+.gutter-pub { color: var(--muted); font-family: var(--mono) }
+.story h2 { font-weight: 800; color: var(--ink); text-wrap: balance; letter-spacing: -.01em }
+.story-img { width: 100%; display: block; margin: 12px 0 16px; border: 1px solid var(--ink) }
+.lead { background: var(--tint); border-left: 4px solid var(--ink); color: var(--ink); font-weight: 500 }
+.prose p { text-align: justify; color: #22262c }
+.kps { list-style: none; border-top: 1px solid var(--rule) }
+.kps li { position: relative; border-bottom: 1px solid var(--rule) }
+.kps li::before {
+  content: ""; width: 6px; height: 6px; background: var(--accent);
+  position: absolute; left: 2px; top: .72em;
+}
+.tbl {
+  width: 100%; border-collapse: collapse;
+  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+}
+.tbl th { text-align: left; font-family: var(--mono); font-weight: 700; border-bottom: 1px solid var(--ink); background: var(--tint) }
+.tbl td { border-bottom: 1px solid var(--rule) }
+.tbl tbody tr:last-child td { border-bottom: none }
+.note { border: 1px solid var(--ink); border-left: 5px solid var(--accent); color: var(--ink) }
+.note strong { font-family: var(--mono); color: var(--accent); margin-right: 8px }
+.sources { font-family: var(--mono); color: var(--muted) }
+.sources a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent) }
+.foot {
+  border-top: 3px solid var(--ink);
+  font-family: var(--mono); color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+</style>
+</head>
+<body>
+{{if .Interactive}}
+<header class="bar">
+  <div class="bar-in">
+    <a class="bar-brand" href="{{if .HomeURL}}{{.HomeURL}}{{else}}#top{{end}}">DAWNPRINT // {{.Date}}</a>
+    {{if .PrevURL}}<a class="bar-btn" id="prev-issue" href="{{.PrevURL}}">← PREV</a>{{end}}
+    {{if .NextURL}}<a class="bar-btn" id="next-issue" href="{{.NextURL}}">NEXT →</a>{{end}}
+    {{if .PaperURL}}<a class="bar-btn" href="{{.PaperURL}}">PAPER</a>{{end}}
+    {{if .MarkdownURL}}<a class="bar-btn" href="{{.MarkdownURL}}">MD</a>{{end}}
+    {{if .RSSURL}}<a class="bar-btn" href="{{.RSSURL}}">RSS</a>{{end}}
+  </div>
+</header>
+<div class="toast" id="toast" role="status"></div>
+{{end}}
+<main class="page" id="top">
+  <header class="mast">
+    <div class="mast-left">
+      <div class="mast-kicker">DAWNPRINT / SWISS INDEX EDITION</div>
+      <h1>{{.Title}}</h1>
+      {{if .Tagline}}<p class="mast-tag">{{.Tagline}}</p>{{end}}
+      {{if and .Interactive (or .MarkdownURL .WeChatURL)}}
+      <div class="quick-tools">
+        {{if .MarkdownURL}}<button type="button" class="bar-btn" data-copy-url="{{.MarkdownURL}}" data-copy-kind="text">COPY MARKDOWN</button>{{end}}
+        {{if .WeChatURL}}<button type="button" class="bar-btn" data-copy-url="{{.WeChatURL}}" data-copy-kind="html">COPY WECHAT</button>{{end}}
+      </div>
+      {{end}}
+    </div>
+    <div class="ledger">
+      <div class="ledger-row"><span class="ledger-k">DATE</span><span class="ledger-v">{{.Date}}</span></div>
+      <div class="ledger-row"><span class="ledger-k">DAY</span><span class="ledger-v">{{.Weekday}}</span></div>
+      <div class="ledger-row"><span class="ledger-k">ITEMS</span><span class="ledger-v">{{pad2 .Count}}</span></div>
+      <div class="ledger-row"><span class="ledger-k">READ</span><span class="ledger-v">{{.ReadMinutes}} MIN</span></div>
+    </div>
+  </header>
+
+  <section class="index-box">
+    <div class="index-head"><span>INDEX / 今日概览</span><span>01–{{pad2 .Count}}</span></div>
+    <div class="index-grid">
+      {{range $i, $line := .Overview}}
+      <div class="index-item">
+        <span class="index-num">{{pad2 (add1 $i)}}</span>
+        {{if $.Interactive}}<a href="#item-{{add1 $i}}">{{$line}}</a>{{else}}<span>{{$line}}</span>{{end}}
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  {{if .Interactive}}
+  <div class="filter-bar" role="tablist">
+    <button type="button" class="chip active" data-cat="">ALL ({{.Count}})</button>
+    {{range .Categories}}<button type="button" class="chip" data-cat="{{.}}">{{.}}</button>{{end}}
+  </div>
+  {{end}}
+
+  {{range $i, $a := .Articles}}
+  <article class="story" id="item-{{add1 $i}}" data-cat="{{$a.Category}}">
+    <aside class="gutter">
+      {{if $.Interactive}}<a class="gutter-num" href="#item-{{add1 $i}}">{{pad2 (add1 $i)}}</a>{{else}}<span class="gutter-num">{{pad2 (add1 $i)}}</span>{{end}}
+      <div class="gutter-cat">{{$a.Category}}</div>
+      <div class="gutter-pub">{{$a.Publisher}}</div>
+    </aside>
+    <div>
+      <h2>{{$a.Title}}</h2>
+      {{if and $.Interactive $a.ImageURL}}<img class="story-img" src="{{$a.ImageURL}}" alt="{{$a.Title}}" loading="lazy">{{end}}
+      <div class="lead">{{range paragraphs $a.Summary}}<p>{{.}}</p>{{end}}</div>
+      {{if $a.Body}}<div class="prose">{{range paragraphs $a.Body}}<p>{{.}}</p>{{end}}</div>{{end}}
+      {{if $a.KeyPoints}}<ul class="kps">{{range $a.KeyPoints}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{if $a.Table}}
+      <table class="tbl">
+        <thead><tr>{{range $a.Table.Headers}}<th>{{.}}</th>{{end}}</tr></thead>
+        <tbody>{{range $a.Table.Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody>
+      </table>
+      {{end}}
+      {{if $a.Commentary}}<div class="note"><strong>NOTE //</strong>{{$a.Commentary}}</div>{{end}}
+      <div class="sources">SRC: {{range $j, $s := $a.AllSources}}{{if $j}} / {{end}}{{if $.Interactive}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Publisher}} ↗</a>{{else}}<span>{{$s.Publisher}}</span>{{end}}{{end}}</div>
+    </div>
+  </article>
+  {{end}}
+
+  <footer class="foot">
+    <span>{{.Title}} // {{.Date}}</span>
+    <span>DAWNPRINT · 晨印</span>
+  </footer>
+</main>
+{{if .Interactive}}
+<script>
+(() => {
+  const toast = document.getElementById("toast");
+  let t = null;
+  const showToast = (m) => { toast.textContent = m; toast.classList.add("show"); clearTimeout(t); t = setTimeout(() => toast.classList.remove("show"), 2000); };
+  const chips = document.querySelectorAll(".chip");
+  const stories = Array.from(document.querySelectorAll(".story"));
+  chips.forEach(c => c.addEventListener("click", () => {
+    const cat = c.dataset.cat;
+    chips.forEach(x => x.classList.toggle("active", x === c));
+    stories.forEach(s => { s.style.display = (!cat || s.dataset.cat === cat) ? "" : "none"; });
+  }));
+  document.querySelectorAll("[data-copy-url]").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      const res = await fetch(btn.dataset.copyUrl);
+      const text = await res.text();
+      if (btn.dataset.copyKind === "html" && navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([text], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+        showToast("WECHAT HTML COPIED");
+      } else { await navigator.clipboard.writeText(text); showToast("COPIED"); }
+    } catch { showToast("COPY FAILED"); }
+  }));
+  let idx = -1;
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    const vis = stories.filter(s => s.style.display !== "none");
+    if (ev.key === "j" && vis.length) {
+      idx = Math.min(vis.length - 1, idx + 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused"); vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (ev.key === "k" && vis.length) {
+      idx = Math.max(0, idx - 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused"); vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+})();
+</script>
+{{end}}
+</body>
+</html>

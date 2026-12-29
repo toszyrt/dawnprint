@@ -29,7 +29,8 @@ const usage = `Dawnprint · 晨印 AI 早报
 用法  dawnprint <命令> [选项]
 
   init        生成默认配置文件 JSON（可重定向保存为 dawnprint.json）
-  demo        离线编排示例，支持 png / json / markdown / wechat / html 与四套主题
+  demo        离线编排示例，支持 png / json / markdown / wechat / html 与可插拔主题
+  themes      列出内置排版主题（支持直接传本地主题目录 -theme ./themes/my-theme 调试）
   sources     列出当前启用的信源目录，或用 -check 测试单个 RSS/Atom 地址
   warm        预采集并缓存公开资讯，-retry 仅重试本期失败或未采集的来源
   collect     采集公开资讯，输出候选 JSON，不调用模型
@@ -183,12 +184,15 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 	switch name {
 	case "init":
 		description = "输出一份推荐的 dawnprint.json 初始配置，可重定向保存到本地。"
+	case "themes":
+		description = "列出 themes/ 下的全部内置主题及其别名。渲染或预览时也可直接传入任意本地主题目录路径。"
+		fs.BoolVar(&jsonOut, "json", false, "以 JSON 格式输出主题列表")
 	case "demo":
 		description = "离线编排示例早报。默认输出复古报风 PNG，也可指定 -sample juya 或 -format json|markdown|wechat|html。\n  dawnprint demo > demo.png\n  dawnprint demo -sample juya -format html > demo.html"
-		fs.StringVar(&sample, "sample", "classic", "内置示例：classic（经典快讯）或 juya（橘鸦风深度早报）")
+		fs.StringVar(&sample, "sample", "classic", "内置示例：classic（经典快讯）或 juya（深度早报样例）")
 		fs.StringVar(&input, "input", "", "自定义示例文件路径，使用 - 从标准输入读取")
 		fs.StringVar(&format, "format", "png", "输出格式：png、json、markdown、wechat 或 html")
-		fs.StringVar(&themeRaw, "theme", "", "主题风格：newspaper、juya、blueprint 或 ink")
+		fs.StringVar(&themeRaw, "theme", "", "主题名或本地主题目录（如 tea、newspaper、swiss、obsidian 或 ./themes/my-theme）")
 	case "sources":
 		description = "查看当前配置下启用的全部信源，或用 -check 实时测试单个 RSS/Atom 地址。"
 		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
@@ -228,7 +232,7 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 	case "render":
 		description = "从标准输入读取早报 JSON，渲染为 PNG 长图、Markdown、公众号排版 HTML、交互网页或单条分享卡片。\n  dawnprint render < brief.json > brief.png\n  dawnprint render -format markdown < brief.json > 2026-12-29.md\n  dawnprint render -format wechat < brief.json > wechat.html"
 		fs.StringVar(&format, "format", "png", "输出格式：png、markdown、wechat、html 或 cards")
-		fs.StringVar(&themeRaw, "theme", "newspaper", "主题风格：newspaper、juya、blueprint 或 ink")
+		fs.StringVar(&themeRaw, "theme", "newspaper", "主题名或本地主题目录（运行 dawnprint themes 查看内置主题）")
 		fs.StringVar(&outDir, "out", "", "输出目录（-format cards 时必填）")
 		fs.BoolVar(&cardsPNG, "png", false, "与 -format cards 配合使用，同时渲染每张卡片的 PNG")
 	case "site":
@@ -239,7 +243,7 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		fs.StringVar(&assetsDir, "assets", "", "可选本地配图目录，将自动复制到输出站点的 assets/ 下")
 		fs.StringVar(&siteTitle, "title", "", "站点标题（覆盖配置）")
 		fs.StringVar(&baseURL, "base-url", "", "站点公网地址（用于 RSS、JSON Feed 与 OG 标签）")
-		fs.StringVar(&themeRaw, "theme", "", "站点默认主题：juya、blueprint 或 ink")
+		fs.StringVar(&themeRaw, "theme", "", "站点默认主题名或本地主题目录（如 tea、swiss、obsidian）")
 	case "serve":
 		description = "启动本地审稿台（仅监听 127.0.0.1），支持候选池挑稿、可视化编辑、实时预览与一键复制公众号排版。"
 		fs.StringVar(&filePath, "file", "", "待编辑的早报 JSON 路径（留空则加载内置只读示例）")
@@ -265,7 +269,7 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		fs.StringVar(&fromEdition, "from-edition", "", "跳过采集与模型生成，直接归档并发布指定的早报 JSON")
 		fs.StringVar(&cardsDir, "cards", "", "可选分享卡片输出目录")
 		fs.StringVar(&pngPath, "png", "", "可选整期长图 PNG 输出路径")
-		fs.StringVar(&themeRaw, "theme", "juya", "长图与分享卡片主题：juya、newspaper、blueprint 或 ink")
+		fs.StringVar(&themeRaw, "theme", "tea", "长图与分享卡片主题名或本地主题目录（如 tea、newspaper、swiss、obsidian）")
 		fs.BoolVar(&cardsPNG, "cards-png", false, "为分享卡片同时生成 PNG（需本地浏览器）")
 		fs.BoolVar(&doNotify, "notify", false, "出刊后发送推送通知（读取配置或环境变量）")
 		fs.StringVar(&channel, "channel", "", "推送渠道覆盖（配合 -notify）")
@@ -303,6 +307,21 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		}
 		_, err = out.Write(raw)
 		return err
+
+	case "themes":
+		list := render.ListThemes()
+		if jsonOut {
+			return writeJSON(out, list)
+		}
+		fmt.Fprintf(out, "共内置 %d 套排版主题（也支持直接传本地目录 -theme ./path/to/theme）\nID\t名称\t别名\t卡片\t说明\n", len(list))
+		for _, t := range list {
+			card := "回退"
+			if t.HasCard {
+				card = "独立"
+			}
+			fmt.Fprintf(out, "%s\t%s\t%s\t%s\t%s\n", t.ID, t.Name, strings.Join(t.Aliases, ","), card, t.Description)
+		}
+		return nil
 
 	case "sources":
 		return cmd.inspectSources(ctx, cfgPath, checkURL, proxyURL, jsonOut, out)
@@ -462,14 +481,14 @@ func (cmd commands) runDemo(ctx context.Context, sample, input, format, themeRaw
 	}
 	if themeRaw == "" {
 		if sample == "juya" {
-			themeRaw = "juya"
+			themeRaw = "tea"
 		} else {
 			themeRaw = "newspaper"
 		}
 	}
 	theme, err := render.ParseTheme(themeRaw)
 	if err != nil {
-		return errors.New("主题仅支持 newspaper、juya、blueprint 或 ink")
+		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
 	}
 
 	edition, err := loadDemoEdition(sample, input, in)
@@ -539,7 +558,7 @@ func (cmd commands) runRender(ctx context.Context, format, themeRaw, outDir stri
 	}
 	theme, err := render.ParseTheme(themeRaw)
 	if err != nil {
-		return errors.New("主题仅支持 newspaper、juya、blueprint 或 ink")
+		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
 	}
 	var edition brief.Edition
 	if readJSON(in, &edition) != nil || edition.Validate() != nil {
@@ -776,7 +795,7 @@ func (cmd commands) buildSite(cfgPath, inDir, outDir, assetsDir, titleFlag, base
 	}
 	theme, err := render.ParseTheme(themeVal)
 	if err != nil {
-		return errors.New("站点主题仅支持 juya、blueprint 或 ink")
+		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
 	}
 	title := strings.TrimSpace(titleFlag)
 	if title == "" {
@@ -942,7 +961,7 @@ type runReport struct {
 func (cmd commands) runPipeline(ctx context.Context, p runParams, out io.Writer) error {
 	theme, err := render.ParseTheme(p.themeRaw)
 	if err != nil {
-		return errors.New("主题仅支持 newspaper、juya、blueprint 或 ink")
+		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
 	}
 	fileCfg, err := config.Load(p.cfgPath)
 	if err != nil {

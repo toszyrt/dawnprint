@@ -9,22 +9,22 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/previews/newspaper.png" alt="复古报风预览"><br>
+      <img src="docs/previews/newspaper.png" alt="复古铅字报预览"><br>
       <sub>复古铅字报 · <code>newspaper</code></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/previews/juya.png" alt="早茶风预览"><br>
-      <sub>早茶长图 · <code>juya</code></sub>
+      <img src="docs/previews/tea.png" alt="早茶纸刊预览"><br>
+      <sub>早茶纸刊 · <code>tea</code></sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/previews/blueprint.png" alt="蓝图主题预览"><br>
-      <sub>蓝图 · <code>blueprint</code></sub>
+      <img src="docs/previews/swiss.png" alt="瑞士网格预览"><br>
+      <sub>瑞士网格 · <code>swiss</code></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/previews/ink.png" alt="墨夜主题预览"><br>
-      <sub>墨夜 · <code>ink</code></sub>
+      <img src="docs/previews/obsidian.png" alt="墨夜刊物预览"><br>
+      <sub>墨夜刊物 · <code>obsidian</code></sub>
     </td>
   </tr>
 </table>
@@ -77,11 +77,27 @@ go install github.com/toszyrt/dawnprint/cmd/dawnprint@latest
 
 同一份 `brief.json`，可以按不同的阅读习惯反复印制：
 
-- **早茶 / 蓝图 / 墨夜网页**：带 `#1..#N` 今日概览、分类筛选、阅读时长和键盘切条（`J` / `K`），适合自己每天刷，也适合直接放上 GitHub Pages。
+- **早茶 / 瑞士网格 / 墨夜网页**：带今日目录、分类筛选、阅读时长和键盘切条（`J` / `K`），适合自己每天刷，也适合直接放上 GitHub Pages。
 - **复古报长图**：1080px 宽，头条配独立版头与线描插图，由本地无头浏览器离线渲染，不加载外部字体和脚本。
 - **Markdown 与公众号排版**：`YYYY-MM-DD.md` 方便存档和二次处理；`wechat` 输出纯内联样式 HTML，文末自动附上参考链接表，直接复制进公众号后台即可。
 - **单条分享卡片**：封面概览卡加逐条 1080px 卡片（HTML / PNG），适合发朋友圈、小红书或作为视频素材。
 - **静态归档站与订阅源**：`dawnprint site` 一次生成历史归档页、站内检索、`rss.xml` 和 `feed.json`。
+
+## 写一套自己的主题
+
+所有内置版式都在根目录的 [themes/](themes/) 下，每个主题只是一个含 `theme.json`、`page.html`（及可选 `card.html`）的独立文件夹。想换一种纸感或贡献新主题，不需要改任何 Go 代码：
+
+```sh
+# 查看内置主题
+./bin/dawnprint themes
+
+# 复制一份改完即可零编译直接调试
+cp -r themes/tea themes/my-theme
+./bin/dawnprint demo -sample juya -format html -theme ./themes/my-theme > my-theme.html
+./bin/dawnprint demo -sample juya -format png -theme ./themes/my-theme > my-theme.png
+```
+
+模板可用字段和提交说明见 [themes/README.md](themes/README.md)。
 
 ## 每天怎么出一期
 

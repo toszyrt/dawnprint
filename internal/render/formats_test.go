@@ -84,21 +84,64 @@ func TestRenderMarkdownAndWeChat(t *testing.T) {
 	}
 }
 
-func TestRenderJuyaInkHTMLAndCards(t *testing.T) {
+func TestRenderAllBuiltinThemesAndExternalThemeDir(t *testing.T) {
 	e := richDemoEdition(t)
-	for _, theme := range []Theme{ThemeJuya, ThemeBlueprint, ThemeInk} {
-		page, err := RenderHTML(e, theme)
+	all := ListThemes()
+	if len(all) < 4 {
+		t.Fatalf("expected at least 4 built-in themes, got %d", len(all))
+	}
+	for _, info := range all {
+		page, err := RenderHTML(e, Theme(info.ID))
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("RenderHTML(%s): %v", info.ID, err)
 		}
 		s := string(page)
-		if !strings.Contains(s, `data-theme="`+string(theme)+`"`) || !strings.Contains(s, "今日概览") || !strings.Contains(s, "编辑点评：") || !strings.Contains(s, "og:title") {
-			t.Fatalf("incomplete %s HTML", theme)
+		if !strings.Contains(s, e.Articles[0].Title) {
+			t.Fatalf("theme %s missing lead title", info.ID)
+		}
+		if info.Mode != "newspaper" && !strings.Contains(s, "og:title") {
+			t.Fatalf("theme %s missing OG meta tags", info.ID)
+		}
+		if _, err := RenderCoverCardHTML(e, Theme(info.ID)); err != nil {
+			t.Fatalf("RenderCoverCardHTML(%s): %v", info.ID, err)
+		}
+		if _, err := RenderCardHTML(e, 0, Theme(info.ID)); err != nil {
+			t.Fatalf("RenderCardHTML(%s): %v", info.ID, err)
 		}
 	}
 
+	// Legacy aliases must keep resolving cleanly.
+	for alias, wantID := range map[string]Theme{
+		"juya":      ThemeTea,
+		"blueprint": ThemeSwiss,
+		"ink":       ThemeObsidian,
+		"classic":   ThemeNewspaper,
+	} {
+		got, err := ParseTheme(alias)
+		if err != nil || got != wantID {
+			t.Fatalf("alias %q -> %q, %v (want %q)", alias, got, err, wantID)
+		}
+	}
+
+	// External contributor theme directory works with zero Go edits.
+	customDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(customDir, "theme.json"), []byte(`{"id":"sakura","name":"樱花","description":"custom"}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(customDir, "page.html"), []byte(`<!doctype html><html><body><h1>{{.Title}}</h1><p>{{(index .Articles 0).Title}}</p></body></html>`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	customTheme, err := ParseTheme(customDir)
+	if err != nil {
+		t.Fatalf("ParseTheme(external dir): %v", err)
+	}
+	customPage, err := RenderHTML(e, customTheme)
+	if err != nil || !strings.Contains(string(customPage), e.Articles[0].Title) {
+		t.Fatalf("external theme render failed: %v", err)
+	}
+
 	cardsDir := t.TempDir()
-	files, err := RenderCards(t.Context(), cardsDir, e, CardOptions{Theme: ThemeJuya, PNG: false})
+	files, err := RenderCards(t.Context(), cardsDir, e, CardOptions{Theme: ThemeTea, PNG: false})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +149,7 @@ func TestRenderJuyaInkHTMLAndCards(t *testing.T) {
 		t.Fatalf("expected %d card files, got %d", len(e.Articles)+1, len(files))
 	}
 	cover, err := os.ReadFile(filepath.Join(cardsDir, "00-overview.html"))
-	if err != nil || !strings.Contains(string(cover), "今日概览") {
+	if err != nil || !strings.Contains(string(cover), "今日目录") {
 		t.Fatalf("invalid cover card: %v", err)
 	}
 }

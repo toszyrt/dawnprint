@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+{{if .Interactive}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="{{.Description}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{.Title}} · {{.Date}}">
+<meta property="og:description" content="{{.Description}}">
+{{if .CanonicalURL}}<meta property="og:url" content="{{.CanonicalURL}}">{{end}}
+{{if .CoverImage}}<meta property="og:image" content="{{.CoverImage}}">{{end}}
+<meta name="twitter:card" content="summary_large_image">
+{{if .RSSURL}}<link rel="alternate" type="application/rss+xml" title="{{.Title}}" href="{{.RSSURL}}">{{end}}{{end}}
+<title>{{.Title}} · {{.Date}}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root {
+  --bg: #101114;
+  --surface: #17191e;
+  --ivory: #ece6db;
+  --body: #d3cdc2;
+  --muted: #8a867e;
+  --gold: #cfa054;
+  --gold-dim: rgba(207, 160, 84, 0.32);
+  --rule: #252830;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --sans: "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --latin: Georgia, "Times New Roman", serif;
+}
+body {
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: var(--sans);
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+{{if not .Interactive}}
+body { width: 1080px; font-size: 28px; line-height: 1.8 }
+.wrap { padding: 64px 80px 72px }
+.cover { padding: 34px 0 32px; margin-bottom: 48px }
+.cover-eyebrow { font-size: 18px; letter-spacing: .34em; margin-bottom: 16px }
+.cover h1 { font-size: 70px; letter-spacing: .16em; line-height: 1.15 }
+.cover-meta { font-size: 21px; letter-spacing: .16em; margin-top: 18px }
+.cover-tag { font-size: 23px; margin-top: 14px }
+.toc { margin-bottom: 54px }
+.toc-head { font-size: 19px; letter-spacing: .28em; margin-bottom: 18px }
+.toc li { padding: 14px 0; gap: 22px; font-size: 25px; line-height: 1.48 }
+.toc-n { font-size: 26px; width: 40px }
+.story { padding: 44px 0 42px }
+.eyebrow { font-size: 21px; gap: 16px; margin-bottom: 18px }
+.eyebrow-n { font-size: 32px }
+.story h2 { font-size: 43px; line-height: 1.34; margin-bottom: 22px }
+.lead { padding: 20px 26px; font-size: 28px; line-height: 1.68; margin-bottom: 24px }
+.prose p { font-size: 27px; line-height: 1.84; margin-bottom: 18px }
+.kps { padding: 18px 26px; margin: 22px 0 }
+.kps li { font-size: 25px; line-height: 1.64; margin: 10px 0; padding-left: 28px }
+.tbl { font-size: 23px; margin: 26px 0 }
+.tbl th, .tbl td { padding: 13px 14px }
+.note { padding: 18px 0; margin-top: 24px; font-size: 25px; line-height: 1.68 }
+.sources { font-size: 21px; margin-top: 20px }
+.foot { font-size: 20px; padding-top: 26px; margin-top: 18px }
+{{else}}
+body { font-size: 16px; line-height: 1.82 }
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(16, 17, 20, 0.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.bar-in {
+  max-width: 760px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.bar-brand { font-family: var(--serif); color: var(--gold); text-decoration: none; margin-right: auto; letter-spacing: .12em; font-weight: 700 }
+.bar-btn {
+  font: inherit; font-size: 12px; color: var(--muted); text-decoration: none;
+  background: none; border: 1px solid var(--rule); padding: 3px 10px; cursor: pointer;
+}
+.bar-btn:hover { color: var(--gold); border-color: var(--gold-dim) }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  background: var(--gold); color: var(--bg); padding: 8px 14px; font-size: 12.5px; font-weight: 600;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1 }
+.wrap { max-width: 760px; margin: 0 auto; padding: 38px 24px 76px }
+.cover { padding: 24px 0 22px; margin-bottom: 34px }
+.cover-eyebrow { font-size: 11px; letter-spacing: .34em; margin-bottom: 10px }
+.cover h1 { font-size: clamp(28px, 5vw, 42px); letter-spacing: .14em; line-height: 1.2 }
+.cover-meta { font-size: 13px; letter-spacing: .16em; margin-top: 12px }
+.cover-tag { font-size: 14px; margin-top: 10px }
+.quick-tools { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px }
+.toc { margin-bottom: 38px }
+.toc-head { font-size: 11.5px; letter-spacing: .28em; margin-bottom: 12px }
+.toc li { padding: 10px 0; gap: 14px; font-size: 15px; line-height: 1.52 }
+.toc-n { font-size: 16px; width: 26px }
+.filter-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--rule) }
+.f-btn {
+  font: inherit; font-size: 13px; color: var(--muted); background: none; border: none;
+  cursor: pointer; padding: 2px 0; border-bottom: 1px solid transparent;
+}
+.f-btn.active, .f-btn:hover { color: var(--gold); border-bottom-color: var(--gold) }
+.story { padding: 30px 0; scroll-margin-top: 62px }
+.story.focused { background: rgba(207, 160, 84, 0.04) }
+.eyebrow { font-size: 12.5px; gap: 12px; margin-bottom: 12px }
+.eyebrow-n { font-size: 20px }
+.story h2 { font-size: clamp(21px, 3vw, 26px); line-height: 1.38; margin-bottom: 14px }
+.lead { padding: 14px 18px; font-size: 15.5px; line-height: 1.72; margin-bottom: 16px }
+.prose p { font-size: 15.5px; line-height: 1.85; margin-bottom: 12px }
+.kps { padding: 12px 18px; margin: 16px 0 }
+.kps li { font-size: 14.5px; line-height: 1.66; margin: 6px 0; padding-left: 18px }
+.tbl { font-size: 14px; margin: 18px 0 }
+.tbl th, .tbl td { padding: 9px 10px }
+.note { padding: 12px 0; margin-top: 16px; font-size: 14.5px; line-height: 1.7 }
+.sources { font-size: 13px; margin-top: 14px }
+.foot { font-size: 12.5px; padding-top: 20px; margin-top: 14px }
+{{end}}
+
+.cover {
+  text-align: center;
+  border-top: 1px solid var(--gold);
+  border-bottom: 3px double var(--gold-dim);
+}
+.cover-eyebrow { font-family: var(--latin); color: var(--gold); text-transform: uppercase }
+.cover h1 { font-family: var(--serif); font-weight: 700; color: var(--ivory) }
+.cover-meta { font-family: var(--latin); color: var(--muted) }
+.cover-tag { font-family: var(--serif); color: var(--body); opacity: .82 }
+
+.toc-head {
+  text-align: center; font-family: var(--latin); color: var(--gold); text-transform: uppercase;
+}
+.toc ol { list-style: none; border-top: 1px solid var(--rule) }
+.toc li { display: flex; align-items: baseline; border-bottom: 1px solid var(--rule) }
+.toc-n { font-family: var(--latin); font-style: italic; color: var(--gold); flex-shrink: 0 }
+.toc a { color: var(--ivory); text-decoration: none }
+.toc a:hover { color: var(--gold) }
+
+.story { border-bottom: 1px solid var(--rule) }
+.story:last-of-type { border-bottom: none }
+.eyebrow { display: flex; align-items: baseline; color: var(--muted) }
+.eyebrow-n { font-family: var(--latin); font-style: italic; color: var(--gold); line-height: 1; text-decoration: none }
+.eyebrow-cat { letter-spacing: .16em; color: var(--ivory); font-weight: 600 }
+.eyebrow-rule { flex: 1; height: 1px; background: var(--rule); align-self: center }
+.story h2 { font-family: var(--serif); font-weight: 700; color: var(--ivory); text-wrap: balance }
+.story-img { width: 100%; display: block; margin: 14px 0 18px; border: 1px solid var(--rule) }
+.lead { background: var(--surface); border-left: 2px solid var(--gold); font-family: var(--serif); color: var(--ivory) }
+.prose p { text-align: justify; color: var(--body) }
+.kps { list-style: none; background: var(--surface); border: 1px solid var(--rule) }
+.kps li { position: relative; color: var(--body) }
+.kps li::before { content: "·"; position: absolute; left: 4px; color: var(--gold); font-weight: 900 }
+.tbl {
+  width: 100%; border-collapse: collapse;
+  border-top: 1.5px solid var(--gold-dim); border-bottom: 1.5px solid var(--gold-dim);
+}
+.tbl th { text-align: left; color: var(--gold); font-weight: 600; border-bottom: 1px solid var(--rule) }
+.tbl td { border-bottom: 1px solid var(--rule); color: var(--body) }
+.tbl tbody tr:last-child td { border-bottom: none }
+.note {
+  border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim);
+  color: var(--ivory); font-family: var(--serif);
+}
+.note strong { color: var(--gold); font-family: var(--sans); letter-spacing: .1em; margin-right: 10px; font-weight: 600 }
+.sources { text-align: right; color: var(--muted) }
+.sources a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim) }
+.sources a:hover { border-bottom-color: var(--gold) }
+.foot {
+  border-top: 1px solid var(--gold-dim);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  color: var(--muted); letter-spacing: .08em;
+}
+</style>
+</head>
+<body>
+{{if .Interactive}}
+<header class="bar">
+  <div class="bar-in">
+    <a class="bar-brand" href="{{if .HomeURL}}{{.HomeURL}}{{else}}#top{{end}}">{{.Title}}</a>
+    {{if .PrevURL}}<a class="bar-btn" id="prev-issue" href="{{.PrevURL}}">← 上一期</a>{{end}}
+    {{if .NextURL}}<a class="bar-btn" id="next-issue" href="{{.NextURL}}">下一期 →</a>{{end}}
+    {{if .PaperURL}}<a class="bar-btn" href="{{.PaperURL}}">复古报</a>{{end}}
+    {{if .MarkdownURL}}<a class="bar-btn" href="{{.MarkdownURL}}">MD</a>{{end}}
+    {{if .RSSURL}}<a class="bar-btn" href="{{.RSSURL}}">RSS</a>{{end}}
+  </div>
+</header>
+<div class="toast" id="toast" role="status"></div>
+{{end}}
+<main class="wrap" id="top">
+  <header class="cover">
+    <div class="cover-eyebrow">DAWNPRINT · NOCTURNE EDITION</div>
+    <h1>{{.Title}}</h1>
+    <div class="cover-meta">{{.Date}} · {{.Weekday}} · {{.Count}} 则 · 约 {{.ReadMinutes}} 分钟{{if .Sample}} · 样例{{end}}</div>
+    {{if .Tagline}}<p class="cover-tag">{{.Tagline}}</p>{{end}}
+    {{if and .Interactive (or .MarkdownURL .WeChatURL)}}
+    <div class="quick-tools">
+      {{if .MarkdownURL}}<button type="button" class="bar-btn" data-copy-url="{{.MarkdownURL}}" data-copy-kind="text">复制 Markdown</button>{{end}}
+      {{if .WeChatURL}}<button type="button" class="bar-btn" data-copy-url="{{.WeChatURL}}" data-copy-kind="html">复制公众号排版</button>{{end}}
+    </div>
+    {{end}}
+  </header>
+
+  <section class="toc">
+    <div class="toc-head">CONTENTS · 今日目录</div>
+    <ol>
+      {{range $i, $line := .Overview}}
+      <li><span class="toc-n">{{pad2 (add1 $i)}}</span>{{if $.Interactive}}<a href="#item-{{add1 $i}}">{{$line}}</a>{{else}}<span>{{$line}}</span>{{end}}</li>
+      {{end}}
+    </ol>
+  </section>
+
+  {{if .Interactive}}
+  <div class="filter-row" role="tablist">
+    <button type="button" class="f-btn active" data-cat="">全部 ({{.Count}})</button>
+    {{range .Categories}}<button type="button" class="f-btn" data-cat="{{.}}">{{.}}</button>{{end}}
+  </div>
+  {{end}}
+
+  {{range $i, $a := .Articles}}
+  <article class="story" id="item-{{add1 $i}}" data-cat="{{$a.Category}}">
+    <div class="eyebrow">
+      {{if $.Interactive}}<a class="eyebrow-n" href="#item-{{add1 $i}}">{{pad2 (add1 $i)}}</a>{{else}}<span class="eyebrow-n">{{pad2 (add1 $i)}}</span>{{end}}
+      <span class="eyebrow-cat">{{$a.Category}}</span>
+      <span class="eyebrow-rule"></span>
+      <span>{{$a.Publisher}}</span>
+    </div>
+    <h2>{{$a.Title}}</h2>
+    {{if and $.Interactive $a.ImageURL}}<img class="story-img" src="{{$a.ImageURL}}" alt="{{$a.Title}}" loading="lazy">{{end}}
+    <blockquote class="lead">{{range paragraphs $a.Summary}}<p>{{.}}</p>{{end}}</blockquote>
+    {{if $a.Body}}<div class="prose">{{range paragraphs $a.Body}}<p>{{.}}</p>{{end}}</div>{{end}}
+    {{if $a.KeyPoints}}<ul class="kps">{{range $a.KeyPoints}}<li>{{.}}</li>{{end}}</ul>{{end}}
+    {{if $a.Table}}
+    <table class="tbl">
+      <thead><tr>{{range $a.Table.Headers}}<th>{{.}}</th>{{end}}</tr></thead>
+      <tbody>{{range $a.Table.Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody>
+    </table>
+    {{end}}
+    {{if $a.Commentary}}<div class="note"><strong>编者注</strong>{{$a.Commentary}}</div>{{end}}
+    <div class="sources">— {{range $j, $s := $a.AllSources}}{{if $j}} · {{end}}{{if $.Interactive}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Publisher}} ↗</a>{{else}}<span>{{$s.Publisher}}</span>{{end}}{{end}}</div>
+  </article>
+  {{end}}
+
+  <footer class="foot">
+    <span>{{.Title}} · {{.Date}}</span>
+    <span>Dawnprint · 晨印</span>
+  </footer>
+</main>
+{{if .Interactive}}
+<script>
+(() => {
+  const toast = document.getElementById("toast");
+  let t = null;
+  const showToast = (m) => { toast.textContent = m; toast.classList.add("show"); clearTimeout(t); t = setTimeout(() => toast.classList.remove("show"), 2000); };
+  const btns = document.querySelectorAll(".f-btn");
+  const stories = Array.from(document.querySelectorAll(".story"));
+  btns.forEach(b => b.addEventListener("click", () => {
+    const cat = b.dataset.cat;
+    btns.forEach(x => x.classList.toggle("active", x === b));
+    stories.forEach(s => { s.style.display = (!cat || s.dataset.cat === cat) ? "" : "none"; });
+  }));
+  document.querySelectorAll("[data-copy-url]").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      const res = await fetch(btn.dataset.copyUrl);
+      const text = await res.text();
+      if (btn.dataset.copyKind === "html" && navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([text], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+        showToast("公众号排版已复制");
+      } else { await navigator.clipboard.writeText(text); showToast("已复制"); }
+    } catch { showToast("复制失败"); }
+  }));
+  let idx = -1;
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    const vis = stories.filter(s => s.style.display !== "none");
+    if (ev.key === "j" && vis.length) {
+      idx = Math.min(vis.length - 1, idx + 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused"); vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (ev.key === "k" && vis.length) {
+      idx = Math.max(0, idx - 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused"); vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+})();
+</script>
+{{end}}
+</body>
+</html>

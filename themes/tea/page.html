@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+{{if .Interactive}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="{{.Description}}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{.Title}} · {{.Date}}">
+<meta property="og:description" content="{{.Description}}">
+{{if .CanonicalURL}}<meta property="og:url" content="{{.CanonicalURL}}">{{end}}
+{{if .CoverImage}}<meta property="og:image" content="{{.CoverImage}}">{{end}}
+<meta name="twitter:card" content="summary_large_image">
+{{if .RSSURL}}<link rel="alternate" type="application/rss+xml" title="{{.Title}}" href="{{.RSSURL}}">{{end}}{{end}}
+<title>{{.Title}} · {{.Date}}</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root {
+  --paper: #f7f3eb;
+  --inset: #efe9dc;
+  --ink: #231f1b;
+  --muted: #6f6559;
+  --accent: #b84a24;
+  --tea: #35583e;
+  --rule: #d9d0c0;
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --sans: "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+  --latin: Georgia, "Times New Roman", serif;
+}
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(96, 68, 36, 0.045) 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-wrap: anywhere;
+  line-break: strict;
+}
+{{if not .Interactive}}
+body { width: 1080px; font-size: 29px; line-height: 1.78 }
+.sheet { padding: 62px 76px 70px }
+.colophon { padding: 24px 0 28px; margin-bottom: 42px }
+.kicker { font-size: 18px; letter-spacing: .28em; margin-bottom: 10px }
+.title-main { font-size: 68px; line-height: 1.08 }
+.date-big { font-size: 64px; line-height: 1 }
+.date-sub { font-size: 21px; margin-top: 8px }
+.tagline { font-size: 24px; padding-top: 18px; margin-top: 22px }
+.toc { margin-bottom: 54px }
+.toc-label { font-size: 20px; letter-spacing: .22em; margin-bottom: 18px }
+.toc-list li { padding: 14px 0; gap: 22px; font-size: 26px; line-height: 1.48 }
+.toc-num { font-size: 28px; width: 42px }
+.story { padding: 44px 0 42px }
+.story-eyebrow { font-size: 22px; margin-bottom: 16px; gap: 16px }
+.story-num { font-size: 36px }
+.story h2 { font-size: 44px; line-height: 1.32; margin-bottom: 22px }
+.lead-quote { font-size: 30px; line-height: 1.66; padding: 4px 0 4px 26px; margin-bottom: 24px }
+.body-text p { font-size: 28px; line-height: 1.82; margin-bottom: 18px }
+.kp-band { padding: 22px 28px; margin: 24px 0 }
+.kp-band li { font-size: 26px; line-height: 1.64; margin: 10px 0; padding-left: 40px }
+.book-table { font-size: 24px; margin: 26px 0 }
+.book-table th, .book-table td { padding: 13px 14px }
+.tea-note { padding: 16px 0; margin-top: 24px; font-size: 25px; line-height: 1.68 }
+.tea-tag { font-size: 19px; padding: 2px 10px; margin-right: 12px }
+.sources { font-size: 22px; margin-top: 20px }
+.foot { font-size: 21px; padding-top: 26px; margin-top: 18px }
+{{else}}
+body { font-size: 16px; line-height: 1.8 }
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(247, 243, 235, 0.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+.nav-in {
+  max-width: 780px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.nav-brand { font-family: var(--serif); font-weight: 800; color: var(--ink); text-decoration: none; margin-right: auto; letter-spacing: .06em }
+.nav-link {
+  font: inherit; font-size: 12.5px; color: var(--muted); text-decoration: none;
+  background: none; border: 1px solid var(--rule); border-radius: 3px;
+  padding: 3px 10px; cursor: pointer;
+}
+.nav-link:hover { color: var(--accent); border-color: var(--accent) }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  background: var(--ink); color: var(--paper); padding: 8px 14px;
+  font-size: 13px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.toast.show { opacity: 1 }
+.sheet { max-width: 780px; margin: 0 auto; padding: 36px 24px 72px }
+.colophon { padding: 18px 0 22px; margin-bottom: 30px }
+.kicker { font-size: 11px; letter-spacing: .28em; margin-bottom: 6px }
+.title-main { font-size: clamp(30px, 5vw, 44px); line-height: 1.12 }
+.date-big { font-size: clamp(28px, 4.5vw, 42px); line-height: 1 }
+.date-sub { font-size: 13px; margin-top: 6px }
+.tagline { font-size: 14.5px; padding-top: 14px; margin-top: 16px }
+.quick-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px }
+.filter-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid var(--rule); padding-bottom: 10px }
+.filter-btn {
+  font: inherit; font-size: 13px; color: var(--muted); background: none; border: none;
+  cursor: pointer; padding: 2px 0; border-bottom: 2px solid transparent;
+}
+.filter-btn.active, .filter-btn:hover { color: var(--accent); border-bottom-color: var(--accent) }
+.toc { margin-bottom: 36px }
+.toc-label { font-size: 12px; letter-spacing: .24em; margin-bottom: 12px }
+.toc-list li { padding: 10px 0; gap: 14px; font-size: 15px; line-height: 1.5 }
+.toc-num { font-size: 17px; width: 26px }
+.story { padding: 30px 0; scroll-margin-top: 62px }
+.story.focused { background: rgba(184, 74, 36, 0.035) }
+.story-eyebrow { font-size: 13px; margin-bottom: 10px; gap: 10px }
+.story-num { font-size: 22px }
+.story h2 { font-size: clamp(21px, 3.2vw, 27px); line-height: 1.38; margin-bottom: 14px }
+.lead-quote { font-size: 16.5px; line-height: 1.72; padding: 2px 0 2px 16px; margin-bottom: 16px }
+.body-text p { font-size: 15.5px; line-height: 1.85; margin-bottom: 12px }
+.kp-band { padding: 14px 18px; margin: 16px 0 }
+.kp-band li { font-size: 14.5px; line-height: 1.68; margin: 6px 0; padding-left: 24px }
+.book-table { font-size: 14px; margin: 18px 0 }
+.book-table th, .book-table td { padding: 9px 10px }
+.tea-note { padding: 12px 0; margin-top: 16px; font-size: 14.5px; line-height: 1.7 }
+.tea-tag { font-size: 12px; padding: 1px 7px; margin-right: 8px }
+.sources { font-size: 13px; margin-top: 14px }
+.foot { font-size: 12.5px; padding-top: 20px; margin-top: 14px }
+{{end}}
+
+.colophon {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+.colophon-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px }
+.kicker { font-family: var(--latin); color: var(--accent); text-transform: uppercase }
+.title-main { font-family: var(--serif); font-weight: 900; letter-spacing: .04em; color: var(--ink) }
+.date-block { text-align: right; flex-shrink: 0 }
+.date-big { font-family: var(--latin); font-weight: 400; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+.date-sub { color: var(--muted); letter-spacing: .06em }
+.tagline { border-top: 1px solid var(--rule); color: var(--muted); font-family: var(--serif) }
+
+.toc-label {
+  color: var(--muted); text-transform: uppercase; font-weight: 600;
+  display: flex; align-items: center; gap: 14px;
+}
+.toc-label::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
+.toc-list { list-style: none }
+.toc-list li {
+  display: flex; align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+.toc-list li:last-child { border-bottom-color: var(--ink) }
+.toc-num { font-family: var(--latin); font-style: italic; color: var(--accent); flex-shrink: 0 }
+.toc-list a { color: var(--ink); text-decoration: none }
+.toc-list a:hover { color: var(--accent) }
+
+.story { border-bottom: 1px solid var(--rule) }
+.story:last-of-type { border-bottom: none }
+.story-eyebrow {
+  display: flex; align-items: baseline; color: var(--muted);
+}
+.story-num { font-family: var(--latin); font-style: italic; color: var(--accent); line-height: 1; text-decoration: none }
+.story-cat { color: var(--ink); font-weight: 700; letter-spacing: .12em }
+.story-rule { flex: 1; height: 1px; background: var(--rule); align-self: center }
+.story-pub { color: var(--muted) }
+.story h2 { font-family: var(--serif); font-weight: 900; color: var(--ink); text-wrap: balance; letter-spacing: .01em }
+.story-img { width: 100%; display: block; margin: 14px 0 18px; border: 1px solid var(--rule) }
+.lead-quote {
+  font-family: var(--serif); color: var(--ink);
+  border-left: 3px solid var(--accent);
+}
+.body-text p { text-align: justify; color: #2f2a24 }
+.kp-band { background: var(--inset); list-style: none }
+.kp-band li { position: relative; color: var(--ink) }
+.kp-band li::before { content: "—"; position: absolute; left: 0; color: var(--accent); font-weight: 700 }
+
+.book-table {
+  width: 100%; border-collapse: collapse;
+  border-top: 2px solid var(--ink); border-bottom: 1.5px solid var(--ink);
+}
+.book-table th {
+  text-align: left; font-weight: 700; color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.book-table td { border-bottom: 1px solid var(--rule); color: #312c26 }
+.book-table tbody tr:last-child td { border-bottom: none }
+
+.tea-note {
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  color: var(--tea); font-family: var(--serif);
+}
+.tea-tag {
+  display: inline-block; font-family: var(--sans); font-weight: 700;
+  color: var(--paper); background: var(--tea); letter-spacing: .08em; vertical-align: 1px;
+}
+.sources { color: var(--muted); text-align: right; letter-spacing: .03em }
+.sources a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(184, 74, 36, 0.35) }
+.sources a:hover { border-bottom-color: var(--accent) }
+.foot {
+  border-top: 3px double var(--ink);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  color: var(--muted); letter-spacing: .05em;
+}
+</style>
+</head>
+<body>
+{{if .Interactive}}
+<header class="nav">
+  <div class="nav-in">
+    <a class="nav-brand" href="{{if .HomeURL}}{{.HomeURL}}{{else}}#top{{end}}">{{.Title}}</a>
+    {{if .PrevURL}}<a class="nav-link" id="prev-issue" href="{{.PrevURL}}">← 上一期</a>{{end}}
+    {{if .NextURL}}<a class="nav-link" id="next-issue" href="{{.NextURL}}">下一期 →</a>{{end}}
+    {{if .PaperURL}}<a class="nav-link" href="{{.PaperURL}}">复古报</a>{{end}}
+    {{if .MarkdownURL}}<a class="nav-link" href="{{.MarkdownURL}}">MD</a>{{end}}
+    {{if .RSSURL}}<a class="nav-link" href="{{.RSSURL}}">RSS</a>{{end}}
+  </div>
+</header>
+<div class="toast" id="toast" role="status"></div>
+{{end}}
+<main class="sheet" id="top">
+  <header class="colophon">
+    <div class="colophon-top">
+      <div>
+        <div class="kicker">DAWNPRINT · MORNING BRIEF</div>
+        <h1 class="title-main">{{.Title}}</h1>
+      </div>
+      <div class="date-block">
+        <div class="date-big">{{.MonthDay}}</div>
+        <div class="date-sub">{{.Year}} · {{.Weekday}} · {{.Count}} 则{{if .Sample}} · 样例{{end}}</div>
+      </div>
+    </div>
+    {{if .Tagline}}<p class="tagline">{{.Tagline}}　·　约 {{.ReadMinutes}} 分钟阅读</p>{{end}}
+    {{if and .Interactive (or .MarkdownURL .WeChatURL)}}
+    <div class="quick-tools">
+      {{if .MarkdownURL}}<button type="button" class="nav-link" data-copy-url="{{.MarkdownURL}}" data-copy-kind="text">复制全文 Markdown</button>{{end}}
+      {{if .WeChatURL}}<button type="button" class="nav-link" data-copy-url="{{.WeChatURL}}" data-copy-kind="html">复制公众号排版</button>{{end}}
+    </div>
+    {{end}}
+  </header>
+
+  <section class="toc">
+    <div class="toc-label">今日目录 · CONTENTS</div>
+    <ol class="toc-list">
+      {{range $i, $line := .Overview}}
+      <li>
+        <span class="toc-num">{{pad2 (add1 $i)}}</span>
+        {{if $.Interactive}}<a href="#item-{{add1 $i}}">{{$line}}</a>{{else}}<span>{{$line}}</span>{{end}}
+      </li>
+      {{end}}
+    </ol>
+  </section>
+
+  {{if .Interactive}}
+  <div class="filter-row" role="tablist" aria-label="按分类筛选">
+    <button type="button" class="filter-btn active" data-cat="">全部 ({{.Count}})</button>
+    {{range .Categories}}<button type="button" class="filter-btn" data-cat="{{.}}">{{.}}</button>{{end}}
+  </div>
+  {{end}}
+
+  {{range $i, $a := .Articles}}
+  <article class="story" id="item-{{add1 $i}}" data-cat="{{$a.Category}}">
+    <div class="story-eyebrow">
+      {{if $.Interactive}}<a class="story-num" href="#item-{{add1 $i}}">{{pad2 (add1 $i)}}</a>{{else}}<span class="story-num">{{pad2 (add1 $i)}}</span>{{end}}
+      <span class="story-cat">{{$a.Category}}</span>
+      <span class="story-rule"></span>
+      <span class="story-pub">{{$a.Publisher}}</span>
+    </div>
+    <h2>{{$a.Title}}</h2>
+    {{if and $.Interactive $a.ImageURL}}<img class="story-img" src="{{$a.ImageURL}}" alt="{{$a.Title}}" loading="lazy">{{end}}
+    <blockquote class="lead-quote">{{range paragraphs $a.Summary}}<p>{{.}}</p>{{end}}</blockquote>
+    {{if $a.Body}}
+    <div class="body-text">{{range paragraphs $a.Body}}<p>{{.}}</p>{{end}}</div>
+    {{end}}
+    {{if $a.KeyPoints}}
+    <ul class="kp-band">{{range $a.KeyPoints}}<li>{{.}}</li>{{end}}</ul>
+    {{end}}
+    {{if $a.Table}}
+    <table class="book-table">
+      <thead><tr>{{range $a.Table.Headers}}<th>{{.}}</th>{{end}}</tr></thead>
+      <tbody>{{range $a.Table.Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody>
+    </table>
+    {{end}}
+    {{if $a.Commentary}}
+    <div class="tea-note"><span class="tea-tag">茶注</span>{{$a.Commentary}}</div>
+    {{end}}
+    <div class="sources">
+      — {{range $j, $s := $a.AllSources}}{{if $j}} · {{end}}{{if $.Interactive}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Publisher}} ↗</a>{{else}}<span>{{$s.Publisher}}</span>{{end}}{{end}}
+    </div>
+  </article>
+  {{end}}
+
+  <footer class="foot">
+    <span>{{.Title}} · {{.Date}}</span>
+    <span>Dawnprint · 晨印{{if .Interactive}} · 快捷键 J/K 切条{{end}}</span>
+  </footer>
+</main>
+{{if .Interactive}}
+<script>
+(() => {
+  const toast = document.getElementById("toast");
+  let t = null;
+  const showToast = (msg) => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(t);
+    t = setTimeout(() => toast.classList.remove("show"), 2000);
+  };
+  const btns = document.querySelectorAll(".filter-btn");
+  const stories = Array.from(document.querySelectorAll(".story"));
+  btns.forEach(btn => btn.addEventListener("click", () => {
+    const cat = btn.dataset.cat;
+    btns.forEach(b => b.classList.toggle("active", b === btn));
+    stories.forEach(s => { s.style.display = (!cat || s.dataset.cat === cat) ? "" : "none"; });
+  }));
+  document.querySelectorAll("[data-copy-url]").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      const res = await fetch(btn.dataset.copyUrl);
+      if (!res.ok) throw new Error();
+      const text = await res.text();
+      if (btn.dataset.copyKind === "html" && navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/html": new Blob([text], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        })]);
+        showToast("公众号排版已复制");
+      } else {
+        await navigator.clipboard.writeText(text);
+        showToast("已复制到剪贴板");
+      }
+    } catch { showToast("复制失败，请直接打开文件链接"); }
+  }));
+  let idx = -1;
+  document.addEventListener("keydown", (ev) => {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    const vis = stories.filter(s => s.style.display !== "none");
+    if (ev.key === "j" && vis.length) {
+      idx = Math.min(vis.length - 1, idx + 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused");
+      vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (ev.key === "k" && vis.length) {
+      idx = Math.max(0, idx - 1);
+      stories.forEach(s => s.classList.remove("focused"));
+      vis[idx].classList.add("focused");
+      vis[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (ev.key === "[") {
+      const el = document.getElementById("prev-issue"); if (el) location.href = el.href;
+    } else if (ev.key === "]") {
+      const el = document.getElementById("next-issue"); if (el) location.href = el.href;
+    }
+  });
+})();
+</script>
+{{end}}
+</body>
+</html>

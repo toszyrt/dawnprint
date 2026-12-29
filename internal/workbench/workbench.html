@@ -125,11 +125,11 @@ pre.md-view {
     </div>
   </section>
   <section class="preview-pane">
-    <div class="tabs">
-      <button type="button" class="tab active" data-mode="juya">橘鸦早茶</button>
-      <button type="button" class="tab" data-mode="blueprint">蓝图极简</button>
-      <button type="button" class="tab" data-mode="newspaper">晨印复古报</button>
-      <button type="button" class="tab" data-mode="ink">墨夜极简</button>
+    <div class="tabs" id="preview-tabs">
+      <button type="button" class="tab active" data-mode="tea">早茶纸刊</button>
+      <button type="button" class="tab" data-mode="newspaper">复古铅字报</button>
+      <button type="button" class="tab" data-mode="swiss">瑞士网格</button>
+      <button type="button" class="tab" data-mode="obsidian">墨夜刊物</button>
       <button type="button" class="tab" data-mode="wechat">微信公众号</button>
       <button type="button" class="tab" data-mode="markdown">Markdown</button>
     </div>
@@ -143,7 +143,7 @@ pre.md-view {
 const DEFAULT_CATEGORIES = ["要闻", "模型发布", "开发生态", "产品应用", "技术与洞察", "行业动态", "前瞻与传闻"];
 let edition = null;
 let candidates = [];
-let mode = "juya";
+let mode = "tea";
 let timer = null;
 let collapsed = new Set();
 
@@ -425,13 +425,16 @@ document.getElementById("btn-add").addEventListener("click", () => {
   schedulePreview();
 });
 
-document.querySelectorAll(".preview-pane .tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    mode = tab.dataset.mode;
-    document.querySelectorAll(".preview-pane .tab").forEach(t => t.classList.toggle("active", t === tab));
-    refreshPreview();
+function bindPreviewTabs() {
+  document.querySelectorAll(".preview-pane .tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      mode = tab.dataset.mode;
+      document.querySelectorAll(".preview-pane .tab").forEach(t => t.classList.toggle("active", t === tab));
+      refreshPreview();
+    });
   });
-});
+}
+bindPreviewTabs();
 
 document.getElementById("btn-export-json").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(edition, null, 2) + "\n"], { type: "application/json" });
@@ -499,7 +502,7 @@ document.getElementById("btn-copy-wx").addEventListener("click", async () => {
 document.getElementById("btn-png").addEventListener("click", async () => {
   try {
     setStatus("正在渲染 PNG 长图…");
-    const theme = (mode === "newspaper" || mode === "blueprint" || mode === "ink") ? mode : "juya";
+    const theme = (mode === "wechat" || mode === "markdown") ? "tea" : mode;
     const res = await fetch(`/api/png?theme=${encodeURIComponent(theme)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -519,9 +522,38 @@ document.getElementById("btn-png").addEventListener("click", async () => {
 });
 
 (async () => {
-  const [edRes, candRes] = await Promise.all([fetch("/api/edition"), fetch("/api/candidates")]);
+  const [edRes, candRes, themeRes] = await Promise.all([
+    fetch("/api/edition"),
+    fetch("/api/candidates"),
+    fetch("/api/themes"),
+  ]);
   edition = await edRes.json();
   candidates = await candRes.json();
+  if (themeRes.ok) {
+    const themes = await themeRes.json();
+    if (Array.isArray(themes) && themes.length) {
+      const bar = document.getElementById("preview-tabs");
+      bar.innerHTML = "";
+      themes.forEach((th, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (idx === 0 ? " active" : "");
+        b.dataset.mode = th.id;
+        b.textContent = th.name;
+        bar.append(b);
+      });
+      [["wechat", "微信公众号"], ["markdown", "Markdown"]].forEach(([id, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab";
+        b.dataset.mode = id;
+        b.textContent = label;
+        bar.append(b);
+      });
+      mode = themes[0].id;
+      bindPreviewTabs();
+    }
+  }
   edition.articles.forEach((_, i) => { if (i > 0) collapsed.add(i); });
   renderEditor();
   renderCandidates();

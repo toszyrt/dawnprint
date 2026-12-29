@@ -127,7 +127,7 @@ func BuildSite(editions []Edition, outDir string, meta SiteMeta) error {
 			links.NextURL = sorted[i-1].Date + ".html"
 		}
 
-		page, err := renderJuyaHTML(e, meta.DefaultTheme, true, links)
+		page, err := renderThemeHTML(e, meta.DefaultTheme, true, links)
 		if err != nil {
 			return err
 		}

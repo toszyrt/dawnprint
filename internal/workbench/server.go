@@ -115,6 +115,11 @@ func (s *Server) Handler() http.Handler {
 		_ = json.NewEncoder(w).Encode(items)
 	})
 
+	mux.HandleFunc("GET /api/themes", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		_ = json.NewEncoder(w).Encode(render.ListThemes())
+	})
+
 	mux.HandleFunc("POST /api/preview", func(w http.ResponseWriter, r *http.Request) {
 		if !isLocalOrigin(r.Header.Get("Origin")) {
 			http.Error(w, "forbidden origin", http.StatusForbidden)

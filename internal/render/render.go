@@ -4,30 +4,35 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	_ "embed"
 	"encoding/base64"
 	"html/template"
 	"io"
+	"io/fs"
 	"net/url"
 	"strings"
 	"time"
 
 	"github.com/toszyrt/dawnprint/internal/brief"
+	builtinThemes "github.com/toszyrt/dawnprint/themes"
 )
 
 type Edition = brief.Edition
 type Article = brief.Article
 
-//go:embed templates/page.html
-var pageSource string
+var (
+	pageSource    = mustReadThemeFile("newspaper/page.html")
+	previewSource = mustReadThemeFile("newspaper/preview.html")
+	previewScript = mustReadThemeFile("newspaper/preview.js")
+	readingPage   = template.Must(template.Must(template.New("preview").Parse(previewSource)).New("newspaper").Parse(pageSource))
+)
 
-//go:embed templates/preview.html
-var previewSource string
-
-//go:embed templates/preview.js
-var previewScript string
-
-var readingPage = template.Must(template.Must(template.New("preview").Parse(previewSource)).New("newspaper").Parse(pageSource))
+func mustReadThemeFile(path string) string {
+	b, err := fs.ReadFile(builtinThemes.FS, path)
+	if err != nil {
+		panic("dawnprint: missing embedded theme asset " + path + ": " + err.Error())
+	}
+	return string(b)
+}
 
 type column struct {
 	Name     string

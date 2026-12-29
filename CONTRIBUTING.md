@@ -4,6 +4,7 @@
 
 ## 目录划分
 
+- `themes/`：可插拔排版主题（每个主题独立目录，新增主题无需修改 Go 代码，见 [themes/README.md](themes/README.md)）
 - `internal/brief`：早报数据结构、单/两阶段生成、数字与媒体署名校验（仅依赖标准库）
 - `internal/config`：外部 JSON 配置读取与校验
 - `internal/source`：信源目录、RSS/Atom/索引采集、正文提取、缓存去重与统计

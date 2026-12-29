@@ -89,7 +89,7 @@ func Default() Config {
 		},
 		Site: SiteConfig{
 			Description:  "开源 AI 早报与多端归档站",
-			DefaultTheme: "juya",
+			DefaultTheme: "tea",
 		},
 	}
 }
@@ -233,8 +233,8 @@ func (c Config) Validate() error {
 	if c.Model.Limit < 5 || c.Model.Limit > brief.MaxEditionArticles {
 		return fmt.Errorf("model.limit must be between 5 and %d", brief.MaxEditionArticles)
 	}
-	if !slices.Contains([]string{"juya", "newspaper", "blueprint", "ink"}, c.Site.DefaultTheme) {
-		return fmt.Errorf("site.default_theme must be juya, newspaper, blueprint, or ink")
+	if strings.TrimSpace(c.Site.DefaultTheme) == "" || strings.ContainsAny(c.Site.DefaultTheme, "\r\n") {
+		return fmt.Errorf("site.default_theme must be a valid theme name or directory")
 	}
 	if c.Notify.Channel != "" && !slices.Contains([]string{"feishu", "dingtalk", "telegram", "webhook"}, c.Notify.Channel) {
 		return fmt.Errorf("notify.channel must be feishu, dingtalk, telegram, or webhook")

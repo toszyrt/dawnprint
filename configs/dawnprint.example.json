@@ -40,7 +40,7 @@
   "site": {
     "base_url": "https://your-name.github.io/dawnprint",
     "description": "开源 AI 早报与多端归档站",
-    "default_theme": "juya"
+    "default_theme": "tea"
   },
   "notify": {
     "channel": "feishu",

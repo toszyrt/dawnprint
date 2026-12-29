@@ -29,8 +29,12 @@ func (m SiteMeta) normalized() SiteMeta {
 		m.Description = "开源 AI 行业早报与多端归档"
 	}
 	m.BaseURL = strings.TrimRight(strings.TrimSpace(m.BaseURL), "/")
-	if m.DefaultTheme != ThemeInk && m.DefaultTheme != ThemeNewspaper && m.DefaultTheme != ThemeBlueprint {
-		m.DefaultTheme = ThemeJuya
+	if strings.TrimSpace(string(m.DefaultTheme)) == "" {
+		m.DefaultTheme = ThemeTea
+	} else if t, err := ParseTheme(string(m.DefaultTheme)); err == nil {
+		m.DefaultTheme = t
+	} else {
+		m.DefaultTheme = ThemeTea
 	}
 	return m
 }

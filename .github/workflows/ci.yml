@@ -22,6 +22,7 @@ jobs:
       - name: Verify offline pipeline
         run: |
           ./bin/dawnprint init > /tmp/dawnprint.json
+          ./bin/dawnprint themes -json > /tmp/themes.json
           ./bin/dawnprint sources -config /tmp/dawnprint.json -json > /tmp/sources.json
           ./bin/dawnprint demo -sample juya -format markdown > /tmp/demo.md
           ./bin/dawnprint demo -sample juya -format wechat > /tmp/demo.wechat.html

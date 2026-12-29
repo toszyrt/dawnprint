@@ -71,9 +71,9 @@ func TestOfflineDemoAndRender(t *testing.T) {
 	}{
 		{[]string{"demo", "-sample", "juya", "-format", "markdown"}, "## 概览"},
 		{[]string{"demo", "-sample", "juya", "-format", "wechat"}, "参考链接"},
-		{[]string{"demo", "-sample", "juya", "-format", "html"}, `data-theme="juya"`},
-		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "blueprint"}, `data-theme="blueprint"`},
-		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "ink"}, `data-theme="ink"`},
+		{[]string{"demo", "-sample", "juya", "-format", "html"}, "今日目录"},
+		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "swiss"}, "SWISS INDEX EDITION"},
+		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "obsidian"}, "NOCTURNE EDITION"},
 	} {
 		var got bytes.Buffer
 		if err := cmd.run(t.Context(), tc.args, nil, &got); err != nil || !strings.Contains(got.String(), tc.want) {
@@ -87,7 +87,7 @@ func TestOfflineDemoAndRender(t *testing.T) {
 	}{
 		{[]string{"render", "-format", "markdown"}, "# 晨印 AI 早报"},
 		{[]string{"render", "-format", "wechat"}, "今日概览"},
-		{[]string{"render", "-format", "html", "-theme", "juya"}, "今日概览"},
+		{[]string{"render", "-format", "html", "-theme", "tea"}, "今日目录"},
 	} {
 		var got bytes.Buffer
 		if err := cmd.run(t.Context(), tc.args, bytes.NewReader(out.Bytes()), &got); err != nil || !strings.Contains(got.String(), tc.want) {
@@ -170,6 +170,12 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 	// Serve rejects non-loopback addresses
 	if err := cmd.run(t.Context(), []string{"serve", "-addr", "0.0.0.0:8787"}, nil, io.Discard); err == nil {
 		t.Fatal("serve accepted non-loopback address")
+	}
+
+	// Themes inspector
+	var themesOut bytes.Buffer
+	if err := cmd.run(t.Context(), []string{"themes", "-json"}, nil, &themesOut); err != nil || !json.Valid(themesOut.Bytes()) || !strings.Contains(themesOut.String(), `"swiss"`) {
+		t.Fatalf("themes command failed: %v", err)
 	}
 
 	// Sources inspector
@@ -314,7 +320,7 @@ func TestCollectGenerateAndStats(t *testing.T) {
 
 func TestHelpAndValidationAreOffline(t *testing.T) {
 	var cmd commands
-	for _, sub := range []string{"init", "demo", "sources", "warm", "generate", "illustrate", "collect", "render", "site", "serve", "notify", "run", "stats"} {
+	for _, sub := range []string{"init", "demo", "themes", "sources", "warm", "generate", "illustrate", "collect", "render", "site", "serve", "notify", "run", "stats"} {
 		for _, args := range [][]string{{sub, "--help"}, {"help", sub}, {sub, "help"}} {
 			var out bytes.Buffer
 			if err := cmd.run(t.Context(), args, nil, &out); err != nil || !strings.Contains(out.String(), "dawnprint "+sub) {

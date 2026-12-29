@@ -3,57 +3,44 @@ package render
 import (
 	"bytes"
 	"context"
-	_ "embed"
-	"errors"
-	"html/template"
 	"io"
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
-// Theme selects the visual style for HTML, PNG, and share-card output.
+// Theme identifies a built-in theme ID, alias, or local theme directory path.
 type Theme string
 
 const (
 	ThemeNewspaper Theme = "newspaper"
-	ThemeJuya      Theme = "juya"
-	ThemeBlueprint Theme = "blueprint"
-	ThemeInk       Theme = "ink"
+	ThemeTea       Theme = "tea"
+	ThemeSwiss     Theme = "swiss"
+	ThemeObsidian  Theme = "obsidian"
+
+	// Legacy aliases preserved for backward compatibility.
+	ThemeJuya      Theme = "tea"
+	ThemeBlueprint Theme = "swiss"
+	ThemeInk       Theme = "obsidian"
 )
 
-// ParseTheme normalizes a CLI or config theme name.
+// ParseTheme validates a built-in theme ID, alias, or local theme directory path.
 func ParseTheme(raw string) (Theme, error) {
-	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case "", "newspaper", "classic":
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
 		return ThemeNewspaper, nil
-	case "juya", "tea":
-		return ThemeJuya, nil
-	case "blueprint", "minimal":
-		return ThemeBlueprint, nil
-	case "ink", "dark":
-		return ThemeInk, nil
-	default:
-		return "", errors.New("unsupported theme; expected newspaper, juya, blueprint, or ink")
 	}
+	lt, err := resolveTheme(raw)
+	if err != nil {
+		return "", err
+	}
+	if lt.Info.External {
+		return Theme(raw), nil
+	}
+	return Theme(lt.Info.ID), nil
 }
-
-//go:embed templates/juya.html
-var juyaSource string
-
-var juyaTmpl = template.Must(template.New("juya").Funcs(template.FuncMap{
-	"add1": func(i int) int { return i + 1 },
-	"paragraphs": func(s string) []string {
-		var out []string
-		for _, p := range strings.Split(s, "\n") {
-			if p = strings.TrimSpace(p); p != "" {
-				out = append(out, p)
-			}
-		}
-		return out
-	},
-}).Parse(juyaSource))
 
 // ReaderLinks wires navigation and sharing links for multi-day static archive pages.
 type ReaderLinks struct {
@@ -67,7 +54,8 @@ type ReaderLinks struct {
 	CanonicalURL string
 }
 
-type juyaPageData struct {
+// ThemePageData is the documented template contract passed to themes/<id>/page.html.
+type ThemePageData struct {
 	Theme        string
 	Interactive  bool
 	Title        string
@@ -75,6 +63,8 @@ type juyaPageData struct {
 	Description  string
 	CoverImage   string
 	Date         string
+	Year         string
+	MonthDay     string
 	Weekday      string
 	Count        int
 	ReadMinutes  int
@@ -82,6 +72,7 @@ type juyaPageData struct {
 	Overview     []string
 	Categories   []string
 	Articles     []Article
+	Themes       []ThemeInfo
 	HomeURL      string
 	PrevURL      string
 	NextURL      string
@@ -117,13 +108,7 @@ func estimateReadMinutes(e Edition) int {
 	return mins
 }
 
-func renderJuyaHTML(e Edition, theme Theme, interactive bool, links ReaderLinks) ([]byte, error) {
-	if err := e.Validate(); err != nil {
-		return nil, err
-	}
-	if theme != ThemeInk && theme != ThemeBlueprint {
-		theme = ThemeJuya
-	}
+func buildPageData(e Edition, themeID string, interactive bool, links ReaderLinks) ThemePageData {
 	var cats []string
 	for _, a := range e.Articles {
 		if !slices.Contains(cats, a.Category) {
@@ -134,14 +119,17 @@ func renderJuyaHTML(e Edition, theme Theme, interactive bool, links ReaderLinks)
 	if e.Tagline != "" {
 		desc = e.Articles[0].Title + " — " + e.Tagline
 	}
-	data := juyaPageData{
-		Theme:        string(theme),
+	day, _ := time.Parse(time.DateOnly, e.Date)
+	return ThemePageData{
+		Theme:        themeID,
 		Interactive:  interactive,
 		Title:        editionTitle(e),
 		Tagline:      e.Tagline,
 		Description:  desc,
 		CoverImage:   e.Articles[0].ImageURL,
 		Date:         e.Date,
+		Year:         day.Format("2006"),
+		MonthDay:     day.Format("01.02"),
 		Weekday:      editionWeekday(e.Date),
 		Count:        len(e.Articles),
 		ReadMinutes:  estimateReadMinutes(e),
@@ -149,6 +137,7 @@ func renderJuyaHTML(e Edition, theme Theme, interactive bool, links ReaderLinks)
 		Overview:     e.OverviewItems(),
 		Categories:   cats,
 		Articles:     e.Articles,
+		Themes:       ListThemes(),
 		HomeURL:      links.HomeURL,
 		PrevURL:      links.PrevURL,
 		NextURL:      links.NextURL,
@@ -158,33 +147,38 @@ func renderJuyaHTML(e Edition, theme Theme, interactive bool, links ReaderLinks)
 		RSSURL:       links.RSSURL,
 		CanonicalURL: links.CanonicalURL,
 	}
+}
+
+func renderThemeHTML(e Edition, theme Theme, interactive bool, links ReaderLinks) ([]byte, error) {
+	if err := e.Validate(); err != nil {
+		return nil, err
+	}
+	lt, err := resolveTheme(string(theme))
+	if err != nil {
+		return nil, err
+	}
+	if lt.Info.Mode == "newspaper" {
+		if interactive {
+			return RenderPreview(e)
+		}
+		return sheet(e)
+	}
+	data := buildPageData(e, lt.Info.ID, interactive, links)
 	var buf bytes.Buffer
-	if err := juyaTmpl.Execute(&buf, data); err != nil {
+	if err := lt.PageTmpl.Execute(&buf, data); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
 }
 
-// RenderHTML produces a standalone responsive reader page in the requested theme.
+// RenderHTML produces a standalone responsive reader page in any built-in or external theme.
 func RenderHTML(e Edition, theme Theme) ([]byte, error) {
-	if theme == ThemeNewspaper {
-		return RenderPreview(e)
-	}
-	return renderJuyaHTML(e, theme, true, ReaderLinks{})
+	return renderThemeHTML(e, theme, true, ReaderLinks{})
 }
 
-// RenderPNGWithTheme rasterizes an edition as a 1080px-wide PNG using the given theme.
+// RenderPNGWithTheme rasterizes an edition as a 1080px-wide PNG using any built-in or external theme.
 func RenderPNGWithTheme(ctx context.Context, w io.Writer, e Edition, theme Theme) error {
-	var page []byte
-	var err error
-	switch theme {
-	case "", ThemeNewspaper:
-		page, err = sheet(e)
-	case ThemeJuya, ThemeBlueprint, ThemeInk:
-		page, err = renderJuyaHTML(e, theme, false, ReaderLinks{})
-	default:
-		return errors.New("unsupported theme")
-	}
+	page, err := renderThemeHTML(e, theme, false, ReaderLinks{})
 	if err != nil {
 		return err
 	}
