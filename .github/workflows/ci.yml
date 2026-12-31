@@ -21,12 +21,12 @@ jobs:
         run: make build
       - name: Verify offline pipeline
         run: |
-          ./bin/dawnprint init > /tmp/dawnprint.json
-          ./bin/dawnprint themes -json > /tmp/themes.json
-          ./bin/dawnprint sources -config /tmp/dawnprint.json -json > /tmp/sources.json
-          ./bin/dawnprint demo -sample juya -format markdown > /tmp/demo.md
-          ./bin/dawnprint demo -sample juya -format wechat > /tmp/demo.wechat.html
-          ./bin/dawnprint demo -sample juya -format html -theme blueprint > /tmp/demo.html
-          ./bin/dawnprint run -from-edition examples/juya-demo.json -editions /tmp/editions -site /tmp/dist -cards /tmp/cards > /tmp/report.json
-          ./bin/dawnprint illustrate -dry-run < examples/juya-demo.json > /tmp/illustrate-plan.json
-          ./bin/dawnprint notify -channel feishu -dry-run < examples/juya-demo.json > /tmp/notify-payload.json
+          ./bin/ai-brief init > /tmp/ai-brief.json
+          ./bin/ai-brief themes -json > /tmp/themes.json
+          ./bin/ai-brief sources -config /tmp/ai-brief.json -json > /tmp/sources.json
+          ./bin/ai-brief demo -sample juya -format markdown > /tmp/demo.md
+          ./bin/ai-brief demo -sample juya -format wechat > /tmp/demo.wechat.html
+          ./bin/ai-brief demo -sample juya -format html -theme blueprint > /tmp/demo.html
+          ./bin/ai-brief run -from-edition examples/juya-demo.json -editions /tmp/editions -site /tmp/dist -cards /tmp/cards > /tmp/report.json
+          ./bin/ai-brief illustrate -dry-run < examples/juya-demo.json > /tmp/illustrate-plan.json
+          ./bin/ai-brief notify -channel feishu -dry-run < examples/juya-demo.json > /tmp/notify-payload.json

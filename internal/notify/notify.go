@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 // Options configures a push notification target.
@@ -39,7 +39,7 @@ func validTargetURL(raw string) bool {
 func editionHeading(e brief.Edition) string {
 	title := strings.TrimSpace(e.Title)
 	if title == "" {
-		title = "晨印 AI 早报"
+		title = "AI 早报"
 	}
 	return fmt.Sprintf("%s %s（共 %d 则）", title, e.Date, len(e.Articles))
 }

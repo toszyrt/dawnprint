@@ -25,7 +25,7 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Build Dawnprint
+      - name: Build ai-brief
         run: make build
 
       - name: Run daily brief pipeline
@@ -40,7 +40,7 @@ jobs:
           mkdir -m 700 -p .ai-brief
           chmod 700 .ai-brief
           ARGS="-state .ai-brief -editions editions -site dist -v"
-          if [ -f dawnprint.json ]; then ARGS="$ARGS -config dawnprint.json"; fi
+          if [ -f ai-brief.json ]; then ARGS="$ARGS -config ai-brief.json"; fi
           if [ -n "${{ github.event.inputs.mode }}" ]; then ARGS="$ARGS -mode ${{ github.event.inputs.mode }}"; fi
           if [ -n "$AI_BRIEF_NOTIFY_WEBHOOK" ] || [ -n "$AI_BRIEF_TELEGRAM_TOKEN" ]; then
             ARGS="$ARGS -notify"
@@ -48,7 +48,7 @@ jobs:
               ARGS="$ARGS -channel ${{ vars.AI_BRIEF_NOTIFY_CHANNEL }}"
             fi
           fi
-          ./bin/dawnprint run $ARGS > /tmp/run-report.json
+          ./bin/ai-brief run $ARGS > /tmp/run-report.json
           cat /tmp/run-report.json
 
       - name: Commit daily archive

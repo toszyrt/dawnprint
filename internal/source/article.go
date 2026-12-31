@@ -15,7 +15,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 const (
@@ -82,7 +82,7 @@ func downloadArticle(ctx context.Context, base *http.Client, rawURL string) ([]b
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Dawnprint/1.0)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; ai-brief/1.0)")
 	req.Header.Set("Accept", "text/html,application/xhtml+xml,text/plain;q=0.8")
 	resp, err := client.Do(req)
 	if err != nil {

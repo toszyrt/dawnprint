@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
-	builtinThemes "github.com/toszyrt/dawnprint/themes"
+	"github.com/toszyrt/ai-brief/internal/brief"
+	builtinThemes "github.com/toszyrt/ai-brief/themes"
 )
 
 type Edition = brief.Edition
@@ -29,7 +29,7 @@ var (
 func mustReadThemeFile(path string) string {
 	b, err := fs.ReadFile(builtinThemes.FS, path)
 	if err != nil {
-		panic("dawnprint: missing embedded theme asset " + path + ": " + err.Error())
+		panic("ai-brief: missing embedded theme asset " + path + ": " + err.Error())
 	}
 	return string(b)
 }

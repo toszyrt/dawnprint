@@ -10,13 +10,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 func sampleEdition() brief.Edition {
 	return brief.Edition{
 		Date:    "2026-12-29",
-		Title:   "晨印 AI 早报",
+		Title:   "AI 早报",
 		Tagline: "测试副标题",
 		Articles: []brief.Article{
 			{Title: "模型正式发布上线", Category: "要闻", Summary: "新版支持本地批量处理中文文档。", Publisher: "来源A", URL: "https://example.org/1"},
@@ -63,7 +63,7 @@ func TestWorkbenchHandlersAndSave(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "晨印审稿台") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "ai-brief 审稿台") {
 		t.Fatalf("GET / failed: %d", rec.Code)
 	}
 

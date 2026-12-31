@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 type rtFunc func(*http.Request) (*http.Response, error)
@@ -20,7 +20,7 @@ func (fn rtFunc) RoundTrip(r *http.Request) (*http.Response, error) { return fn(
 func sampleEdition() brief.Edition {
 	return brief.Edition{
 		Date:  "2026-12-29",
-		Title: "晨印 AI 早报",
+		Title: "AI 早报",
 		Articles: []brief.Article{
 			{Title: "模型正式发布上线", Category: "要闻", Summary: "新版支持本地批量处理中文文档。", Publisher: "来源A", URL: "https://example.org/1"},
 			{Title: "研究取得重要进展", Category: "要闻", Summary: "团队在公开数据集上验证了新方法。", Publisher: "来源B", URL: "https://example.org/2"},
@@ -58,7 +58,7 @@ func TestBuildPlanAndGenerate(t *testing.T) {
 		Style:         StyleJuya,
 		Count:         2,
 		OutDir:        outDir,
-		PublicBaseURL: "https://demo.github.io/dawnprint/assets",
+		PublicBaseURL: "https://demo.github.io/ai-brief/assets",
 	}
 	updated, plan, err := Generate(t.Context(), cfg, ed, tr)
 	if err != nil {
@@ -67,8 +67,8 @@ func TestBuildPlanAndGenerate(t *testing.T) {
 	if len(plan) != 2 {
 		t.Fatalf("expected 2 generated illustrations, got %d", len(plan))
 	}
-	if updated.Articles[0].ImageURL != "https://demo.github.io/dawnprint/assets/2026-12-29-01.png" ||
-		updated.Articles[1].ImageURL != "https://demo.github.io/dawnprint/assets/2026-12-29-02.png" ||
+	if updated.Articles[0].ImageURL != "https://demo.github.io/ai-brief/assets/2026-12-29-01.png" ||
+		updated.Articles[1].ImageURL != "https://demo.github.io/ai-brief/assets/2026-12-29-02.png" ||
 		updated.Articles[2].ImageURL != "" {
 		t.Fatalf("unexpected image URLs: %+v", updated.Articles)
 	}

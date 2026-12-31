@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>晨印 · AI 早报 · {{.Date}}</title>
+<title>AI 早报 · {{.Date}}</title>
 <style>
 * { box-sizing:border-box; margin:0; padding:0 }
 :root {
@@ -70,7 +70,7 @@ footer {margin-top:31px;padding:22px 0 0;border-top:10px double;letter-spacing:.
   <circle cx="127" cy="78" r="4" fill="#f3e8cf"/>
   <path d="M128 92Q116 112 82 115Q101 100 128 92Z" fill="#f3e8cf"/>
 </svg>
-<div class="brand"><h1><i>AI</i>早报</h1><div class="subtitle">DAWNPRINT · 晨印</div></div>
+<div class="brand"><h1><i>AI</i>早报</h1><div class="subtitle">AI BRIEF · DAILY</div></div>
 <div class="calendar"><time>{{.Date}}</time><div class="week">星期{{.Weekday}}</div><div class="edition">{{if .Sample}}模拟样例{{else}}晨刊{{end}} · {{.Count}} 则</div></div>
 </header>
 <div class="strip"><span class="red">◆ 今日头条</span><span>{{if .Sample}}样例内容与团队均为虚构{{else}}人工智能与开发技术{{end}}</span></div>
@@ -140,7 +140,7 @@ footer {margin-top:31px;padding:22px 0 0;border-top:10px double;letter-spacing:.
   {{range .Articles}}<article><h3>{{.Title}}</h3><p>{{.Summary}}</p>{{if .KeyPoints}}<ul class="points">{{range .KeyPoints}}<li>{{.}}</li>{{end}}</ul>{{end}}{{if .Table}}<table class="tbl"><thead><tr>{{range .Table.Headers}}<th>{{.}}</th>{{end}}</tr></thead><tbody>{{range .Table.Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody></table>{{end}}{{if .Commentary}}<div class="note">点评：{{.Commentary}}</div>{{end}}<div class="credit">{{if $.Preview}}{{template "source" .}}{{else}}{{.Publisher}}{{end}}</div></article>{{end}}
 </section>
 {{end}}
-<footer><span>晨印 AI 早报　·　{{.Date}}</span><span class="red">◆　本期完</span></footer>
+<footer><span>AI 早报　·　{{.Date}}</span><span class="red">◆　本期完</span></footer>
 </main>
 {{if .Preview}}<script>{{.Preview}}</script>{{end -}}
 </body>

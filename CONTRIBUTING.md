@@ -12,7 +12,7 @@
 - `internal/illustrate`：OpenAI 兼容生图客户端与画风预设
 - `internal/workbench`：本机回环审稿台
 - `internal/notify`：飞书 / 钉钉 / Telegram / Webhook 推送
-- `cmd/dawnprint`：CLI 命令入口
+- `cmd/ai-brief`：CLI 命令入口
 
 ## 几条约定
 

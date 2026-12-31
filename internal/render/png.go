@@ -75,7 +75,7 @@ func rasterize(ctx context.Context, w io.Writer, html []byte) error {
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "dawnprint-*")
+	dir, err := os.MkdirTemp("", "ai-brief-*")
 	if err != nil {
 		return err
 	}

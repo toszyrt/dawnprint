@@ -98,7 +98,7 @@ func TestGenerateDeepTwoStageWithMultiSourceAndFullText(t *testing.T) {
 		Model:        "test-deep",
 		Mode:         "deep",
 		Limit:        10,
-		Title:        "晨印 AI 早报",
+		Title:        "AI 早报",
 		Tagline:      "开源深度早报",
 		FetchArticle: fetcher,
 	}

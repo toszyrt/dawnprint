@@ -3,7 +3,6 @@
 /cards/
 /.ai-brief/
 /ai-brief
-/dawnprint
 /*.json
 *.png
 !docs/previews/*.png

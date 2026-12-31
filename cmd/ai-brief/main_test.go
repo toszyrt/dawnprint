@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
-	"github.com/toszyrt/dawnprint/internal/notify"
-	"github.com/toszyrt/dawnprint/internal/render"
-	"github.com/toszyrt/dawnprint/internal/source"
+	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/notify"
+	"github.com/toszyrt/ai-brief/internal/render"
+	"github.com/toszyrt/ai-brief/internal/source"
 )
 
 func example(t *testing.T) []byte {
@@ -72,7 +72,7 @@ func TestOfflineDemoAndRender(t *testing.T) {
 		{[]string{"demo", "-sample", "juya", "-format", "markdown"}, "## 概览"},
 		{[]string{"demo", "-sample", "juya", "-format", "wechat"}, "参考链接"},
 		{[]string{"demo", "-sample", "juya", "-format", "html"}, "今日目录"},
-		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "swiss"}, "SWISS INDEX EDITION"},
+		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "swiss"}, "AI-BRIEF / SWISS INDEX"},
 		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "obsidian"}, "NOCTURNE EDITION"},
 	} {
 		var got bytes.Buffer
@@ -85,7 +85,7 @@ func TestOfflineDemoAndRender(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"render", "-format", "markdown"}, "# 晨印 AI 早报"},
+		{[]string{"render", "-format", "markdown"}, "# AI 早报"},
 		{[]string{"render", "-format", "wechat"}, "今日概览"},
 		{[]string{"render", "-format", "html", "-theme", "tea"}, "今日目录"},
 	} {
@@ -132,7 +132,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 	}
 	siteOutDir := t.TempDir()
 	var siteMsg bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"site", "-in", inDir, "-out", siteOutDir, "-base-url", "https://example.github.io/dawnprint"}, nil, &siteMsg); err != nil {
+	if err := cmd.run(t.Context(), []string{"site", "-in", inDir, "-out", siteOutDir, "-base-url", "https://example.github.io/ai-brief"}, nil, &siteMsg); err != nil {
 		t.Fatalf("site failed: %v", err)
 	}
 	for _, rel := range []string{"index.html", "rss.xml", "archive.json", "issues/2026-06-18.md", "issues/2026-06-18.wechat.html"} {
@@ -143,7 +143,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 
 	// Notify dry-run
 	var notifyOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"notify", "-channel", "feishu", "-dry-run", "-site-url", "https://example.github.io/dawnprint"}, bytes.NewReader(juyaRaw), &notifyOut); err != nil {
+	if err := cmd.run(t.Context(), []string{"notify", "-channel", "feishu", "-dry-run", "-site-url", "https://example.github.io/ai-brief"}, bytes.NewReader(juyaRaw), &notifyOut); err != nil {
 		t.Fatalf("notify dry-run failed: %v", err)
 	}
 	if !json.Valid(notifyOut.Bytes()) || !strings.Contains(notifyOut.String(), `"msg_type": "interactive"`) {
@@ -180,13 +180,13 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 
 	// Sources inspector
 	var srcOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"sources", "-config", "configs/dawnprint.example.json", "-json"}, nil, &srcOut); err != nil || !json.Valid(srcOut.Bytes()) || strings.Contains(srcOut.String(), `"third-party-index"`) {
+	if err := cmd.run(t.Context(), []string{"sources", "-config", "configs/ai-brief.example.json", "-json"}, nil, &srcOut); err != nil || !json.Valid(srcOut.Bytes()) || strings.Contains(srcOut.String(), `"third-party-index"`) {
 		t.Fatalf("sources inspection failed: %v", err)
 	}
 
 	// Illustrate dry-run
 	var illOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"illustrate", "-dry-run", "-count", "2", "-style", "juya", "-public-base-url", "https://example.github.io/dawnprint/assets"}, bytes.NewReader(juyaRaw), &illOut); err != nil || !json.Valid(illOut.Bytes()) || !strings.Contains(illOut.String(), "2026-06-18-01.png") {
+	if err := cmd.run(t.Context(), []string{"illustrate", "-dry-run", "-count", "2", "-style", "juya", "-public-base-url", "https://example.github.io/ai-brief/assets"}, bytes.NewReader(juyaRaw), &illOut); err != nil || !json.Valid(illOut.Bytes()) || !strings.Contains(illOut.String(), "2026-06-18-01.png") {
 		t.Fatalf("illustrate dry-run failed: %v %s", err, illOut.String())
 	}
 
@@ -196,7 +196,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 	runCardsDir := filepath.Join(t.TempDir(), "cards")
 	var runOut bytes.Buffer
 	if err := cmd.run(t.Context(), []string{
-		"run", "-config", "configs/dawnprint.example.json",
+		"run", "-config", "configs/ai-brief.example.json",
 		"-from-edition", "examples/juya-demo.json",
 		"-editions", runEdDir, "-site", runSiteDir, "-cards", runCardsDir,
 	}, nil, &runOut); err != nil {
@@ -227,7 +227,7 @@ func TestPNGRequiresRedirection(t *testing.T) {
 		if err := cmd.run(t.Context(), []string{name}, nil, &out); err == nil || !strings.Contains(err.Error(), "> brief.png") || out.Len() != 0 {
 			t.Fatalf("%s should refuse binary terminal output before reading input: %v", name, err)
 		}
-		if err := cmd.run(t.Context(), []string{name, "--help"}, nil, &out); err != nil || !strings.Contains(out.String(), "dawnprint "+name) {
+		if err := cmd.run(t.Context(), []string{name, "--help"}, nil, &out); err != nil || !strings.Contains(out.String(), "ai-brief "+name) {
 			t.Fatalf("missing help for %s: %v", name, err)
 		}
 	}
@@ -323,7 +323,7 @@ func TestHelpAndValidationAreOffline(t *testing.T) {
 	for _, sub := range []string{"init", "demo", "themes", "sources", "warm", "generate", "illustrate", "collect", "render", "site", "serve", "notify", "run", "stats"} {
 		for _, args := range [][]string{{sub, "--help"}, {"help", sub}, {sub, "help"}} {
 			var out bytes.Buffer
-			if err := cmd.run(t.Context(), args, nil, &out); err != nil || !strings.Contains(out.String(), "dawnprint "+sub) {
+			if err := cmd.run(t.Context(), args, nil, &out); err != nil || !strings.Contains(out.String(), "ai-brief "+sub) {
 				t.Fatalf("help %v: %v", args, err)
 			}
 		}

@@ -131,7 +131,7 @@ func (source newsSource) download(ctx context.Context, client *http.Client) ([]b
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Dawnprint/1.0)")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; ai-brief/1.0)")
 	req.Header.Set("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8")
 	fixed := *client
 	fixed.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }

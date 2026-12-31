@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 func richDemoEdition(t *testing.T) Edition {
 	t.Helper()
 	e := readingDemo(t)
-	e.Title = "晨印 AI 早报"
+	e.Title = "AI 早报"
 	e.Tagline = "高信息密度开源 AI 行业速递"
 	e.Overview = []string{
 		"砚池开放「听溪」离线语音识别权重",
@@ -46,7 +46,7 @@ func TestRenderMarkdownAndWeChat(t *testing.T) {
 	}
 	mdStr := string(md)
 	for _, want := range []string{
-		"# 晨印 AI 早报 2026-06-18",
+		"# AI 早报 2026-06-18",
 		"## 概览",
 		"`#1`",
 		"## 砚池开放「听溪」权重，语音转写可离线运行 #1",
@@ -171,7 +171,7 @@ func TestRenderRSSAndBuildSite(t *testing.T) {
 		t.Fatalf("LoadEditionsDir = %d, err = %v", len(loaded), err)
 	}
 
-	meta := SiteMeta{Title: "晨印 AI 早报", BaseURL: "https://example.github.io/dawnprint", DefaultTheme: ThemeJuya}
+	meta := SiteMeta{Title: "AI 早报", BaseURL: "https://example.github.io/ai-brief", DefaultTheme: ThemeJuya}
 	rssBytes, err := RenderRSS(loaded, meta)
 	if err != nil {
 		t.Fatal(err)

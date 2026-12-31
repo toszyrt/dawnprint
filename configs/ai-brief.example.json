@@ -1,5 +1,5 @@
 {
-  "title": "晨印 AI 早报",
+  "title": "AI 早报",
   "tagline": "聚焦大模型、开发生态与前沿产品动态",
   "timezone": "Asia/Shanghai",
   "cutoff_hour": 7,
@@ -38,12 +38,12 @@
     ]
   },
   "site": {
-    "base_url": "https://your-name.github.io/dawnprint",
+    "base_url": "https://your-name.github.io/ai-brief",
     "description": "开源 AI 早报与多端归档站",
     "default_theme": "tea"
   },
   "notify": {
     "channel": "feishu",
-    "site_url": "https://your-name.github.io/dawnprint"
+    "site_url": "https://your-name.github.io/ai-brief"
   }
 }

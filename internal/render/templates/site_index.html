@@ -148,7 +148,7 @@ body { background-color: var(--bg); background-image: var(--bg-pattern); backgro
 <script>
 (() => {
   const root = document.documentElement;
-  const saved = localStorage.getItem("dawnprint-theme");
+  const saved = localStorage.getItem("ai-brief-theme");
   if (saved === "juya" || saved === "blueprint" || saved === "ink") root.setAttribute("data-theme", saved);
   const sync = () => {
     const cur = root.getAttribute("data-theme") || "juya";
@@ -156,7 +156,7 @@ body { background-color: var(--bg); background-image: var(--bg-pattern); backgro
   };
   document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
     root.setAttribute("data-theme", b.dataset.themeBtn);
-    localStorage.setItem("dawnprint-theme", b.dataset.themeBtn);
+    localStorage.setItem("ai-brief-theme", b.dataset.themeBtn);
     sync();
   }));
   sync();

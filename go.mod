@@ -1,4 +1,4 @@
-module github.com/toszyrt/dawnprint
+module github.com/toszyrt/ai-brief
 
 go 1.25.0
 

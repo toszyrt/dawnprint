@@ -11,7 +11,7 @@ func editionTitle(e Edition) string {
 	if strings.TrimSpace(e.Title) != "" {
 		return e.Title
 	}
-	return "晨印 AI 早报"
+	return "AI 早报"
 }
 
 func editionWeekday(date string) string {
@@ -110,6 +110,6 @@ func RenderMarkdown(e Edition) ([]byte, error) {
 		fmt.Fprintf(&buf, "来源：%s\n\n---\n", strings.Join(links, " · "))
 	}
 
-	fmt.Fprintf(&buf, "\n*由 Dawnprint · 晨印 生成 · %s*\n", e.Date)
+	fmt.Fprintf(&buf, "\n*由 ai-brief 生成 · %s*\n", e.Date)
 	return buf.Bytes(), nil
 }

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 // SourceInfo describes an enabled news source for CLI inspection and diagnostics.

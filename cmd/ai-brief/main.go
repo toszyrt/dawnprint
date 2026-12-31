@@ -1,4 +1,4 @@
-// Command dawnprint collects, composes, illustrates, edits, renders, and publishes an open-source AI morning digest.
+// Command ai-brief collects, composes, illustrates, edits, renders, and publishes an open-source AI morning digest.
 package main
 
 import (
@@ -15,20 +15,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
-	"github.com/toszyrt/dawnprint/internal/config"
-	"github.com/toszyrt/dawnprint/internal/illustrate"
-	"github.com/toszyrt/dawnprint/internal/notify"
-	"github.com/toszyrt/dawnprint/internal/render"
-	"github.com/toszyrt/dawnprint/internal/source"
-	"github.com/toszyrt/dawnprint/internal/workbench"
+	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/config"
+	"github.com/toszyrt/ai-brief/internal/illustrate"
+	"github.com/toszyrt/ai-brief/internal/notify"
+	"github.com/toszyrt/ai-brief/internal/render"
+	"github.com/toszyrt/ai-brief/internal/source"
+	"github.com/toszyrt/ai-brief/internal/workbench"
 )
 
-const usage = `Dawnprint · 晨印 AI 早报
+const usage = `ai-brief · AI 早报
 
-用法  dawnprint <命令> [选项]
+用法  ai-brief <命令> [选项]
 
-  init        生成默认配置文件 JSON（可重定向保存为 dawnprint.json）
+  init        生成默认配置文件 JSON（可重定向保存为 ai-brief.json）
   demo        离线编排示例，支持 png / json / markdown / wechat / html 与可插拔主题
   themes      列出内置排版主题（支持直接传本地主题目录 -theme ./themes/my-theme 调试）
   sources     列出当前启用的信源目录，或用 -check 测试单个 RSS/Atom 地址
@@ -44,13 +44,13 @@ const usage = `Dawnprint · 晨印 AI 早报
   stats       查看近期各来源的采集和入选统计
 
 PNG 是二进制数据，请重定向到文件。PNG 渲染需要本地 Chromium、Chrome 或 Edge。
-  dawnprint demo > demo.png
-  dawnprint demo -sample juya -format html > demo.html
-  dawnprint demo -sample juya -format markdown > demo.md
-  dawnprint demo -sample juya -format wechat > wechat.html
-  dawnprint run -from-edition examples/juya-demo.json -editions editions -site dist
+  ai-brief demo > demo.png
+  ai-brief demo -sample juya -format html > demo.html
+  ai-brief demo -sample juya -format markdown > demo.md
+  ai-brief demo -sample juya -format wechat > wechat.html
+  ai-brief run -from-edition examples/juya-demo.json -editions editions -site dist
 
-运行 dawnprint <命令> --help 查看选项。只有 generate 与 illustrate 会调用模型。
+运行 ai-brief <命令> --help 查看选项。只有 generate 与 illustrate 会调用模型。
 `
 
 type batch struct {
@@ -183,36 +183,36 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 
 	switch name {
 	case "init":
-		description = "输出一份推荐的 dawnprint.json 初始配置，可重定向保存到本地。"
+		description = "输出一份推荐的 ai-brief.json 初始配置，可重定向保存到本地。"
 	case "themes":
 		description = "列出 themes/ 下的全部内置主题及其别名。渲染或预览时也可直接传入任意本地主题目录路径。"
 		fs.BoolVar(&jsonOut, "json", false, "以 JSON 格式输出主题列表")
 	case "demo":
-		description = "离线编排示例早报。默认输出复古报风 PNG，也可指定 -sample juya 或 -format json|markdown|wechat|html。\n  dawnprint demo > demo.png\n  dawnprint demo -sample juya -format html > demo.html"
+		description = "离线编排示例早报。默认输出复古报风 PNG，也可指定 -sample juya 或 -format json|markdown|wechat|html。\n  ai-brief demo > demo.png\n  ai-brief demo -sample juya -format html > demo.html"
 		fs.StringVar(&sample, "sample", "classic", "内置示例：classic（经典快讯）或 juya（深度早报样例）")
 		fs.StringVar(&input, "input", "", "自定义示例文件路径，使用 - 从标准输入读取")
 		fs.StringVar(&format, "format", "png", "输出格式：png、json、markdown、wechat 或 html")
 		fs.StringVar(&themeRaw, "theme", "", "主题名或本地主题目录（如 tea、newspaper、swiss、obsidian 或 ./themes/my-theme）")
 	case "sources":
 		description = "查看当前配置下启用的全部信源，或用 -check 实时测试单个 RSS/Atom 地址。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.BoolVar(&jsonOut, "json", false, "以 JSON 格式输出信源列表")
 		fs.StringVar(&checkURL, "check", "", "测试抓取并解析单个 HTTPS RSS/Atom 地址")
 		fs.StringVar(&proxyURL, "proxy", "", "测试抓取时的可选代理地址")
 	case "warm":
 		description = "预采集本期公开来源并更新本地缓存，不调用模型。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&state, "state", ".ai-brief", "私有状态目录")
 		fs.BoolVar(&retryOnly, "retry", false, "仅重试本期失败或尚未采集的来源")
 		fs.StringVar(&proxyURL, "proxy", "", "可选回退代理地址（http/https/socks5），也可用 AI_BRIEF_PROXY")
 	case "collect":
 		description = "采集公开资讯并输出含 date 和 candidates 的 JSON，不调用模型。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&state, "state", ".ai-brief", "私有状态目录")
 		fs.StringVar(&proxyURL, "proxy", "", "可选回退代理地址（http/https/socks5），也可用 AI_BRIEF_PROXY")
 	case "generate":
 		description = "从标准输入读取 collect 的 JSON，调用模型并输出早报 JSON。成功后保存本地历史，不对外发布。\n调用可能产生费用。请设置 AI_BRIEF_ENDPOINT 和 AI_BRIEF_MODEL。需要鉴权时请设置 AI_BRIEF_API_KEY。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&state, "state", ".ai-brief", "私有状态目录")
 		fs.StringVar(&mode, "mode", "", "生成模式：brief（单次快讯）或 deep（两阶段聚类 + 全文深度早报）")
 		fs.IntVar(&limit, "limit", 0, "最多收录条数（brief 默认 30，deep 默认 15）")
@@ -230,14 +230,14 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		fs.BoolVar(&force, "force", false, "覆盖已有 image_url 的条目重新生成")
 		fs.BoolVar(&dryRun, "dry-run", false, "仅输出生图提示词计划 JSON，不发起 API 请求")
 	case "render":
-		description = "从标准输入读取早报 JSON，渲染为 PNG 长图、Markdown、公众号排版 HTML、交互网页或单条分享卡片。\n  dawnprint render < brief.json > brief.png\n  dawnprint render -format markdown < brief.json > 2026-12-29.md\n  dawnprint render -format wechat < brief.json > wechat.html"
+		description = "从标准输入读取早报 JSON，渲染为 PNG 长图、Markdown、公众号排版 HTML、交互网页或单条分享卡片。\n  ai-brief render < brief.json > brief.png\n  ai-brief render -format markdown < brief.json > 2026-12-29.md\n  ai-brief render -format wechat < brief.json > wechat.html"
 		fs.StringVar(&format, "format", "png", "输出格式：png、markdown、wechat、html 或 cards")
-		fs.StringVar(&themeRaw, "theme", "newspaper", "主题名或本地主题目录（运行 dawnprint themes 查看内置主题）")
+		fs.StringVar(&themeRaw, "theme", "newspaper", "主题名或本地主题目录（运行 ai-brief themes 查看内置主题）")
 		fs.StringVar(&outDir, "out", "", "输出目录（-format cards 时必填）")
 		fs.BoolVar(&cardsPNG, "png", false, "与 -format cards 配合使用，同时渲染每张卡片的 PNG")
 	case "site":
 		description = "读取目录下全部早报 JSON，生成可直接部署到 GitHub Pages 的静态归档站、rss.xml 与 feed.json。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&inDir, "in", "", "存放早报 JSON 的输入目录（必填）")
 		fs.StringVar(&outDir, "out", "dist", "静态站点输出目录")
 		fs.StringVar(&assetsDir, "assets", "", "可选本地配图目录，将自动复制到输出站点的 assets/ 下")
@@ -252,13 +252,13 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		fs.StringVar(&addr, "addr", "127.0.0.1:8787", "仅限本机回环的监听地址")
 	case "notify":
 		description = "从标准输入读取早报 JSON，推送今日概览到飞书、钉钉、Telegram 或通用 Webhook。\n凭据请通过环境变量提供：AI_BRIEF_NOTIFY_WEBHOOK、AI_BRIEF_TELEGRAM_TOKEN、AI_BRIEF_TELEGRAM_CHAT_ID。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&channel, "channel", "", "推送渠道：feishu、dingtalk、telegram 或 webhook")
 		fs.StringVar(&siteURL, "site-url", "", "可选站点根地址，用于附上「阅读完整早报」链接")
 		fs.BoolVar(&dryRun, "dry-run", false, "仅输出推送 JSON 载荷，不发出网络请求")
 	case "run":
 		description = "一键编排每日出刊流程：采集 → 生成 → 归档（JSON/MD/公众号排版）→ 构建静态站与 RSS → 可选导出卡片/PNG 与推送。"
-		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（dawnprint.json）")
+		fs.StringVar(&cfgPath, "config", "", "可选配置文件路径（ai-brief.json）")
 		fs.StringVar(&state, "state", ".ai-brief", "私有状态目录")
 		fs.StringVar(&mode, "mode", "", "生成模式：brief 或 deep")
 		fs.IntVar(&limit, "limit", 0, "最多收录条数")
@@ -282,7 +282,7 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 		fs.StringVar(&state, "state", ".ai-brief", "私有状态目录")
 		fs.IntVar(&days, "days", 7, "统计最近天数，范围 1 至 14")
 	default:
-		return errors.New("命令无效，请用 dawnprint --help 查看用法")
+		return errors.New("命令无效，请用 ai-brief --help 查看用法")
 	}
 
 	if len(args) == 1 && args[0] == "help" {
@@ -291,12 +291,12 @@ func (cmd commands) run(ctx context.Context, args []string, in io.Reader, out io
 	err := fs.Parse(args)
 	if errors.Is(err, flag.ErrHelp) {
 		fs.SetOutput(out)
-		fmt.Fprintf(out, "用法  dawnprint %s [选项]\n%s\n\n", name, description)
+		fmt.Fprintf(out, "用法  ai-brief %s [选项]\n%s\n\n", name, description)
 		fs.PrintDefaults()
 		return nil
 	}
 	if err != nil || fs.NArg() > 0 {
-		return fmt.Errorf("参数无效，请用 dawnprint %s --help 查看选项", name)
+		return fmt.Errorf("参数无效，请用 ai-brief %s --help 查看选项", name)
 	}
 
 	switch name {
@@ -488,7 +488,7 @@ func (cmd commands) runDemo(ctx context.Context, sample, input, format, themeRaw
 	}
 	theme, err := render.ParseTheme(themeRaw)
 	if err != nil {
-		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
+		return errors.New("未找到该主题，请运行 ai-brief themes 查看内置主题或传入有效主题目录")
 	}
 
 	edition, err := loadDemoEdition(sample, input, in)
@@ -558,7 +558,7 @@ func (cmd commands) runRender(ctx context.Context, format, themeRaw, outDir stri
 	}
 	theme, err := render.ParseTheme(themeRaw)
 	if err != nil {
-		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
+		return errors.New("未找到该主题，请运行 ai-brief themes 查看内置主题或传入有效主题目录")
 	}
 	var edition brief.Edition
 	if readJSON(in, &edition) != nil || edition.Validate() != nil {
@@ -691,7 +691,7 @@ func (cmd commands) buildModelConfig(cfgPath, modeFlag string, limitFlag int, di
 	}
 	if verbose {
 		cfg.OnUsage = func(inTok, outTok int) {
-			cmd.logf("[dawnprint] 模型用量：输入 %d tokens，输出 %d tokens", inTok, outTok)
+			cmd.logf("[ai-brief] 模型用量：输入 %d tokens，输出 %d tokens", inTok, outTok)
 		}
 	}
 	return cfg, fileCfg, nil
@@ -795,7 +795,7 @@ func (cmd commands) buildSite(cfgPath, inDir, outDir, assetsDir, titleFlag, base
 	}
 	theme, err := render.ParseTheme(themeVal)
 	if err != nil {
-		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
+		return errors.New("未找到该主题，请运行 ai-brief themes 查看内置主题或传入有效主题目录")
 	}
 	title := strings.TrimSpace(titleFlag)
 	if title == "" {
@@ -857,7 +857,7 @@ func (cmd commands) serveWorkbench(ctx context.Context, filePath, candidatesPath
 		return errors.New("无法初始化本地审稿台")
 	}
 	return srv.Serve(ctx, addr, func(url string) {
-		fmt.Fprintf(out, "Dawnprint 审稿台已启动：%s （按 Ctrl+C 停止）\n", url)
+		fmt.Fprintf(out, "ai-brief 审稿台已启动：%s （按 Ctrl+C 停止）\n", url)
 	})
 }
 
@@ -961,7 +961,7 @@ type runReport struct {
 func (cmd commands) runPipeline(ctx context.Context, p runParams, out io.Writer) error {
 	theme, err := render.ParseTheme(p.themeRaw)
 	if err != nil {
-		return errors.New("未找到该主题，请运行 dawnprint themes 查看内置主题或传入有效主题目录")
+		return errors.New("未找到该主题，请运行 ai-brief themes 查看内置主题或传入有效主题目录")
 	}
 	fileCfg, err := config.Load(p.cfgPath)
 	if err != nil {
@@ -990,7 +990,7 @@ func (cmd commands) runPipeline(ctx context.Context, p runParams, out io.Writer)
 				return errors.New("来源配置无效")
 			}
 			if p.verbose {
-				cmd.logf("[dawnprint] 正在采集候选…")
+				cmd.logf("[ai-brief] 正在采集候选…")
 			}
 			useOpts := p.cfgPath != "" || p.proxyURL != "" || cmd.env("AI_BRIEF_PROXY") != ""
 			if useOpts && cmd.collectOp != nil {
@@ -1013,7 +1013,7 @@ func (cmd commands) runPipeline(ctx context.Context, p runParams, out io.Writer)
 			return err
 		}
 		if p.verbose {
-			cmd.logf("[dawnprint] 正在调用模型生成 %s 早报（模式：%s，候选：%d 条）…", b.Date, modelCfg.Mode, len(b.Candidates))
+			cmd.logf("[ai-brief] 正在调用模型生成 %s 早报（模式：%s，候选：%d 条）…", b.Date, modelCfg.Mode, len(b.Candidates))
 		}
 		edition, err = cmd.generate(ctx, modelCfg, b.Date, b.Candidates, nil)
 		if err != nil {

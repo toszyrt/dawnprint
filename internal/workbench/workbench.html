@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dawnprint · 晨印本地审稿台</title>
+<title>ai-brief · 本地审稿台</title>
 <style>
 * { box-sizing:border-box; margin:0; padding:0 }
 :root {
@@ -94,7 +94,7 @@ pre.md-view {
 </head>
 <body>
 <header class="bar">
-  <h1>Dawnprint · 晨印审稿台</h1>
+  <h1>ai-brief 审稿台</h1>
   <span class="status" id="status">就绪</span>
   <button type="button" class="btn" id="btn-export-json">下载 JSON</button>
   <button type="button" class="btn" id="btn-copy-md">复制 Markdown</button>
@@ -111,7 +111,7 @@ pre.md-view {
     <div class="left-scroll" id="pane-edit">
       <div class="meta-box">
         <div class="row">
-          <div><label>早报名称</label><input id="ed-title" placeholder="晨印 AI 早报"></div>
+          <div><label>早报名称</label><input id="ed-title" placeholder="AI 早报"></div>
           <div><label>日期 (YYYY-MM-DD)</label><input id="ed-date"></div>
         </div>
         <div><label>副标题 / Slogan</label><input id="ed-tagline" placeholder="聚焦大模型、开发生态与前沿产品动态"></div>
@@ -512,7 +512,7 @@ document.getElementById("btn-png").addEventListener("click", async () => {
     const blob = await res.blob();
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `dawnprint-${edition.date || "brief"}-${theme}.png`;
+    link.download = `ai-brief-${edition.date || "brief"}-${theme}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     setStatus("PNG 长图已导出");

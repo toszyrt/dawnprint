@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	builtinThemes "github.com/toszyrt/dawnprint/themes"
+	builtinThemes "github.com/toszyrt/ai-brief/themes"
 )
 
 // ThemeInfo holds contributor-facing metadata loaded from themes/<id>/theme.json.
@@ -62,7 +62,7 @@ func initRegistry() {
 
 		entries, err := fs.ReadDir(builtinThemes.FS, ".")
 		if err != nil {
-			panic("dawnprint: cannot read embedded themes: " + err.Error())
+			panic("ai-brief: cannot read embedded themes: " + err.Error())
 		}
 		for _, entry := range entries {
 			if !entry.IsDir() {
@@ -74,7 +74,7 @@ func initRegistry() {
 			}
 			lt, err := loadThemeFromFS(sub, false)
 			if err != nil {
-				panic(fmt.Sprintf("dawnprint: invalid built-in theme %q: %v", entry.Name(), err))
+				panic(fmt.Sprintf("ai-brief: invalid built-in theme %q: %v", entry.Name(), err))
 			}
 			registryMap[lt.Info.ID] = lt
 			aliasMap[strings.ToLower(lt.Info.ID)] = lt.Info.ID
@@ -175,5 +175,5 @@ func resolveTheme(spec string) (loadedTheme, error) {
 		clean := filepath.Clean(raw)
 		return loadThemeFromFS(os.DirFS(clean), true)
 	}
-	return loadedTheme{}, fmt.Errorf("unknown theme %q (run `dawnprint themes` or pass a local theme directory)", spec)
+	return loadedTheme{}, fmt.Errorf("unknown theme %q (run `ai-brief themes` or pass a local theme directory)", spec)
 }

@@ -44,7 +44,7 @@ save.addEventListener("click", async () => {
   statusText.textContent = "";
   try {
     const link = document.createElement("a");
-    link.download = "dawnprint-" + save.dataset.date + ".png";
+    link.download = "ai-brief-" + save.dataset.date + ".png";
     link.href = URL.createObjectURL(await makePNG());
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 // Config holds non-secret project configuration loaded from JSON.
@@ -71,7 +71,7 @@ func IntPtr(v int) *int    { return &v }
 // Default returns the standard built-in configuration.
 func Default() Config {
 	return Config{
-		Title:      "晨印 AI 早报",
+		Title:      "AI 早报",
 		Tagline:    "聚焦大模型、开发生态与前沿产品动态",
 		Timezone:   "Asia/Shanghai",
 		CutoffHour: IntPtr(7),
@@ -94,7 +94,7 @@ func Default() Config {
 	}
 }
 
-// Example returns a clean starter config suitable for open-source users (`dawnprint init`).
+// Example returns a clean starter config suitable for open-source users (`ai-brief init`).
 func Example() Config {
 	cfg := Default()
 	cfg.Sources.IncludeThirdPartyIndexes = BoolPtr(false)
@@ -104,7 +104,7 @@ func Example() Config {
 	cfg.Sources.Disable = []string{"arXiv cs.AI"}
 	cfg.Model.Mode = "deep"
 	cfg.Model.Limit = 15
-	cfg.Site.BaseURL = "https://your-name.github.io/dawnprint"
+	cfg.Site.BaseURL = "https://your-name.github.io/ai-brief"
 	cfg.Notify.Channel = "feishu"
 	cfg.Notify.SiteURL = cfg.Site.BaseURL
 	return cfg
@@ -258,7 +258,7 @@ func (c Config) Validate() error {
 	return nil
 }
 
-// MarshalPretty serializes a config cleanly for `dawnprint init`.
+// MarshalPretty serializes a config cleanly for `ai-brief init`.
 func (c Config) MarshalPretty() ([]byte, error) {
 	b, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {

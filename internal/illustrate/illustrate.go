@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 // Style defines a curated editorial visual preset for cover/article illustrations.

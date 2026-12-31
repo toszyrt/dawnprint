@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/dawnprint/internal/brief"
+	"github.com/toszyrt/ai-brief/internal/brief"
 )
 
 func readingDemo(t *testing.T) Edition {
