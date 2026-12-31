@@ -5,7 +5,7 @@ GO ?= go
 
 help:
 	@printf '%s\n' \
-		'make build       构建 bin/ai-brief' \
+		'make build       构建 bin/zao' \
 		'make demo        离线渲染复古报风 bin/demo.png（需要本机浏览器）' \
 		'make demo-juya   离线渲染橘鸦早茶风 bin/juya-demo.png、Markdown、公众号排版与网页' \
 		'make demo-web    无需浏览器，一键产出 Markdown、公众号排版、卡片与静态归档站（dist/）' \
@@ -14,27 +14,27 @@ help:
 		'make check       运行全部单元测试（含竞态检查）与静态分析'
 
 build:
-	$(GO) build -buildvcs=false -trimpath -o bin/ai-brief ./cmd/ai-brief
+	$(GO) build -buildvcs=false -trimpath -o bin/zao ./cmd/zao
 
 demo: build
-	./bin/ai-brief demo > bin/demo.png
+	./bin/zao demo > bin/demo.png
 
 demo-juya: build
-	./bin/ai-brief demo -sample juya -format png > bin/juya-demo.png
-	./bin/ai-brief demo -sample juya -format markdown > bin/juya-demo.md
-	./bin/ai-brief demo -sample juya -format wechat > bin/juya-demo.wechat.html
-	./bin/ai-brief demo -sample juya -format html > bin/juya-demo.html
+	./bin/zao demo -sample juya -format png > bin/juya-demo.png
+	./bin/zao demo -sample juya -format markdown > bin/juya-demo.md
+	./bin/zao demo -sample juya -format wechat > bin/juya-demo.wechat.html
+	./bin/zao demo -sample juya -format html > bin/juya-demo.html
 
 demo-web: build
-	./bin/ai-brief run -from-edition examples/juya-demo.json -editions bin/demo-editions -site dist -cards cards
+	./bin/zao run -from-edition examples/juya-demo.json -editions bin/demo-editions -site dist -cards cards
 
 site-demo: build
 	@mkdir -p bin/demo-editions
 	@cp examples/juya-demo.json bin/demo-editions/2026-06-18.json
-	./bin/ai-brief site -in bin/demo-editions -out dist
+	./bin/zao site -in bin/demo-editions -out dist
 
 serve-demo: build
-	./bin/ai-brief serve -sample juya
+	./bin/zao serve -sample juya
 
 go-test:
 	$(GO) test -race ./...

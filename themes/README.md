@@ -1,6 +1,6 @@
-# ai-brief 主题制作与贡献指南
+# zao 主题制作与贡献指南
 
-ai-brief 的渲染模板全部放在根目录的 `themes/` 下，新增一套主题**不需要修改任何 Go 代码**。
+zao 的渲染模板全部放在根目录的 `themes/` 下，新增一套主题**不需要修改任何 Go 代码**。
 
 ## 目录结构
 
@@ -52,9 +52,9 @@ themes/
 直接把本地目录路径传给 `-theme`，无需重新编译即可调试 HTML、PNG 和分享卡片：
 
 ```sh
-./bin/ai-brief demo -sample juya -format html -theme ./themes/my-theme > preview.html
-./bin/ai-brief demo -sample juya -format png -theme ./themes/my-theme > preview.png
-./bin/ai-brief render -format cards -theme ./themes/my-theme -out ./cards -png < examples/juya-demo.json
+./bin/zao demo -sample juya -format html -theme ./themes/my-theme > preview.html
+./bin/zao demo -sample juya -format png -theme ./themes/my-theme > preview.png
+./bin/zao render -format cards -theme ./themes/my-theme -out ./cards -png < examples/juya-demo.json
 ```
 
 ## 4. 提交 PR

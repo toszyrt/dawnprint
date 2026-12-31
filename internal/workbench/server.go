@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
-	"github.com/toszyrt/ai-brief/internal/render"
+	"github.com/toszyrt/zao/internal/brief"
+	"github.com/toszyrt/zao/internal/render"
 )
 
 //go:embed workbench.html
@@ -273,7 +273,7 @@ func atomicWriteJSON(path string, v any) error {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, ".ai-brief-save-*")
+	tmp, err := os.CreateTemp(dir, ".zao-save-*")
 	if err != nil {
 		return err
 	}

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
-	builtinThemes "github.com/toszyrt/ai-brief/themes"
+	"github.com/toszyrt/zao/internal/brief"
+	builtinThemes "github.com/toszyrt/zao/themes"
 )
 
 type Edition = brief.Edition
@@ -29,7 +29,7 @@ var (
 func mustReadThemeFile(path string) string {
 	b, err := fs.ReadFile(builtinThemes.FS, path)
 	if err != nil {
-		panic("ai-brief: missing embedded theme asset " + path + ": " + err.Error())
+		panic("zao: missing embedded theme asset " + path + ": " + err.Error())
 	}
 	return string(b)
 }

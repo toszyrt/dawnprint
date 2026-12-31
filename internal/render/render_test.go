@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 func readingDemo(t *testing.T) Edition {
@@ -110,8 +110,8 @@ func TestNewspaperLayout(t *testing.T) {
 }
 
 func TestNewspaperPNG(t *testing.T) {
-	if os.Getenv("AI_BRIEF_BROWSER") == "" {
-		t.Skip("set AI_BRIEF_BROWSER to run full rendering")
+	if os.Getenv("ZAO_BROWSER") == "" {
+		t.Skip("set ZAO_BROWSER to run full rendering")
 	}
 	var out bytes.Buffer
 	if err := RenderPNG(t.Context(), &out, readingDemo(t)); err != nil {

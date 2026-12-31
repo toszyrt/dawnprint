@@ -12,12 +12,12 @@ import (
 )
 
 func TestRasterizeConfiguration(t *testing.T) {
-	t.Setenv("AI_BRIEF_BROWSER", t.TempDir()+"/missing")
+	t.Setenv("ZAO_BROWSER", t.TempDir()+"/missing")
 	var b bytes.Buffer
-	if err := rasterize(t.Context(), &b, []byte("<body></body>")); err == nil || !strings.Contains(err.Error(), "AI_BRIEF_BROWSER") || b.Len() != 0 {
+	if err := rasterize(t.Context(), &b, []byte("<body></body>")); err == nil || !strings.Contains(err.Error(), "ZAO_BROWSER") || b.Len() != 0 {
 		t.Fatalf("expected browser configuration error without output, got %v", err)
 	}
-	t.Setenv("AI_BRIEF_BROWSER", os.Args[0])
+	t.Setenv("ZAO_BROWSER", os.Args[0])
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	if err := rasterize(ctx, &b, []byte("<body></body>")); !errors.Is(err, context.Canceled) || b.Len() != 0 {
@@ -27,8 +27,8 @@ func TestRasterizeConfiguration(t *testing.T) {
 
 // Opt in to launching a real browser. No server, credentials or downloads.
 func TestRasterizeLocalBrowser(t *testing.T) {
-	if os.Getenv("AI_BRIEF_BROWSER") == "" {
-		t.Skip("set AI_BRIEF_BROWSER to run the offline browser test")
+	if os.Getenv("ZAO_BROWSER") == "" {
+		t.Skip("set ZAO_BROWSER to run the offline browser test")
 	}
 	const page = `<!doctype html><html><head><style>
 	body{margin:0;padding:0}main{height:5012px;background:#fbfbfb}

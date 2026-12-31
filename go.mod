@@ -1,4 +1,4 @@
-module github.com/toszyrt/ai-brief
+module github.com/toszyrt/zao
 
 go 1.25.0
 

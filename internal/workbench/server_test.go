@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 func sampleEdition() brief.Edition {
@@ -63,7 +63,7 @@ func TestWorkbenchHandlersAndSave(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "ai-brief 审稿台") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "zao 审稿台") {
 		t.Fatalf("GET / failed: %d", rec.Code)
 	}
 

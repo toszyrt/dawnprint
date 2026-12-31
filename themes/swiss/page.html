@@ -206,7 +206,7 @@ body { font-size: 15.5px; line-height: 1.75 }
 {{if .Interactive}}
 <header class="bar">
   <div class="bar-in">
-    <a class="bar-brand" href="{{if .HomeURL}}{{.HomeURL}}{{else}}#top{{end}}">AI-BRIEF // {{.Date}}</a>
+    <a class="bar-brand" href="{{if .HomeURL}}{{.HomeURL}}{{else}}#top{{end}}">ZAO // {{.Date}}</a>
     {{if .PrevURL}}<a class="bar-btn" id="prev-issue" href="{{.PrevURL}}">← PREV</a>{{end}}
     {{if .NextURL}}<a class="bar-btn" id="next-issue" href="{{.NextURL}}">NEXT →</a>{{end}}
     {{if .PaperURL}}<a class="bar-btn" href="{{.PaperURL}}">PAPER</a>{{end}}
@@ -219,7 +219,7 @@ body { font-size: 15.5px; line-height: 1.75 }
 <main class="page" id="top">
   <header class="mast">
     <div class="mast-left">
-      <div class="mast-kicker">AI-BRIEF / SWISS INDEX</div>
+      <div class="mast-kicker">ZAO / SWISS INDEX</div>
       <h1>{{.Title}}</h1>
       {{if .Tagline}}<p class="mast-tag">{{.Tagline}}</p>{{end}}
       {{if and .Interactive (or .MarkdownURL .WeChatURL)}}
@@ -283,7 +283,7 @@ body { font-size: 15.5px; line-height: 1.75 }
 
   <footer class="foot">
     <span>{{.Title}} // {{.Date}}</span>
-    <span>AI BRIEF · DAILY</span>
+    <span>ZAO · DAILY</span>
   </footer>
 </main>
 {{if .Interactive}}

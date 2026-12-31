@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 // Config holds non-secret project configuration loaded from JSON.
@@ -94,7 +94,7 @@ func Default() Config {
 	}
 }
 
-// Example returns a clean starter config suitable for open-source users (`ai-brief init`).
+// Example returns a clean starter config suitable for open-source users (`zao init`).
 func Example() Config {
 	cfg := Default()
 	cfg.Sources.IncludeThirdPartyIndexes = BoolPtr(false)
@@ -104,7 +104,7 @@ func Example() Config {
 	cfg.Sources.Disable = []string{"arXiv cs.AI"}
 	cfg.Model.Mode = "deep"
 	cfg.Model.Limit = 15
-	cfg.Site.BaseURL = "https://your-name.github.io/ai-brief"
+	cfg.Site.BaseURL = "https://your-name.github.io/zao"
 	cfg.Notify.Channel = "feishu"
 	cfg.Notify.SiteURL = cfg.Site.BaseURL
 	return cfg
@@ -258,7 +258,7 @@ func (c Config) Validate() error {
 	return nil
 }
 
-// MarshalPretty serializes a config cleanly for `ai-brief init`.
+// MarshalPretty serializes a config cleanly for `zao init`.
 func (c Config) MarshalPretty() ([]byte, error) {
 	b, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {

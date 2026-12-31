@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 func richDemoEdition(t *testing.T) Edition {
@@ -171,7 +171,7 @@ func TestRenderRSSAndBuildSite(t *testing.T) {
 		t.Fatalf("LoadEditionsDir = %d, err = %v", len(loaded), err)
 	}
 
-	meta := SiteMeta{Title: "AI 早报", BaseURL: "https://example.github.io/ai-brief", DefaultTheme: ThemeJuya}
+	meta := SiteMeta{Title: "AI 早报", BaseURL: "https://example.github.io/zao", DefaultTheme: ThemeJuya}
 	rssBytes, err := RenderRSS(loaded, meta)
 	if err != nil {
 		t.Fatal(err)

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 // Style defines a curated editorial visual preset for cover/article illustrations.

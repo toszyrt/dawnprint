@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 // Options configures a push notification target.

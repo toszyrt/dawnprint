@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ai-brief · 本地审稿台</title>
+<title>zao · 本地审稿台</title>
 <style>
 * { box-sizing:border-box; margin:0; padding:0 }
 :root {
@@ -94,7 +94,7 @@ pre.md-view {
 </head>
 <body>
 <header class="bar">
-  <h1>ai-brief 审稿台</h1>
+  <h1>zao 审稿台</h1>
   <span class="status" id="status">就绪</span>
   <button type="button" class="btn" id="btn-export-json">下载 JSON</button>
   <button type="button" class="btn" id="btn-copy-md">复制 Markdown</button>
@@ -512,7 +512,7 @@ document.getElementById("btn-png").addEventListener("click", async () => {
     const blob = await res.blob();
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `ai-brief-${edition.date || "brief"}-${theme}.png`;
+    link.download = `zao-${edition.date || "brief"}-${theme}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     setStatus("PNG 长图已导出");

@@ -54,7 +54,7 @@ func TestParseValidation(t *testing.T) {
 
 func TestLoadFromFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "ai-brief.json")
+	path := filepath.Join(dir, "zao.json")
 	raw, err := Example().MarshalPretty()
 	if err != nil {
 		t.Fatal(err)
@@ -72,7 +72,7 @@ func TestLoadFromFile(t *testing.T) {
 	if _, err := Load(""); err != nil {
 		t.Fatalf("empty path should return defaults: %v", err)
 	}
-	if _, err := Load("../../configs/ai-brief.example.json"); err != nil {
+	if _, err := Load("../../configs/zao.example.json"); err != nil {
 		t.Fatalf("checked-in example config must stay valid: %v", err)
 	}
 }

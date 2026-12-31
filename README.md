@@ -1,4 +1,4 @@
-# ai-brief
+# zao
 
 每天早上七点，把过去 24 小时里值得读的 AI 动态收进一页纸。
 
@@ -57,20 +57,20 @@ make build
 make demo-web
 
 # 在浏览器里打开本地审稿台，切着看几种版式
-./bin/ai-brief serve -sample juya
+./bin/zao serve -sample juya
 ```
 
-如果本机装有 Chrome、Chromium 或 Edge，也可以顺手印出长图（浏览器不在默认路径时设置 `AI_BRIEF_BROWSER`）：
+如果本机装有 Chrome、Chromium 或 Edge，也可以顺手印出长图（浏览器不在默认路径时设置 `ZAO_BROWSER`）：
 
 ```sh
-./bin/ai-brief demo > paper.png
-./bin/ai-brief demo -sample juya -format png > tea.png
+./bin/zao demo > paper.png
+./bin/zao demo -sample juya -format png > tea.png
 ```
 
 也可以直接安装：
 
 ```sh
-go install github.com/toszyrt/ai-brief/cmd/ai-brief@latest
+go install github.com/toszyrt/zao/cmd/zao@latest
 ```
 
 ## 它能印出什么
@@ -81,7 +81,7 @@ go install github.com/toszyrt/ai-brief/cmd/ai-brief@latest
 - **复古报长图**：1080px 宽，头条配独立版头与线描插图，由本地无头浏览器离线渲染，不加载外部字体和脚本。
 - **Markdown 与公众号排版**：`YYYY-MM-DD.md` 方便存档和二次处理；`wechat` 输出纯内联样式 HTML，文末自动附上参考链接表，直接复制进公众号后台即可。
 - **单条分享卡片**：封面概览卡加逐条 1080px 卡片（HTML / PNG），适合发朋友圈、小红书或作为视频素材。
-- **静态归档站与订阅源**：`ai-brief site` 一次生成历史归档页、站内检索、`rss.xml` 和 `feed.json`。
+- **静态归档站与订阅源**：`zao site` 一次生成历史归档页、站内检索、`rss.xml` 和 `feed.json`。
 
 ## 写一套自己的主题
 
@@ -89,12 +89,12 @@ go install github.com/toszyrt/ai-brief/cmd/ai-brief@latest
 
 ```sh
 # 查看内置主题
-./bin/ai-brief themes
+./bin/zao themes
 
 # 复制一份改完即可零编译直接调试
 cp -r themes/tea themes/my-theme
-./bin/ai-brief demo -sample juya -format html -theme ./themes/my-theme > my-theme.html
-./bin/ai-brief demo -sample juya -format png -theme ./themes/my-theme > my-theme.png
+./bin/zao demo -sample juya -format html -theme ./themes/my-theme > my-theme.html
+./bin/zao demo -sample juya -format png -theme ./themes/my-theme > my-theme.png
 ```
 
 模板可用字段和提交说明见 [themes/README.md](themes/README.md)。
@@ -104,41 +104,41 @@ cp -r themes/tea themes/my-theme
 先生成一份配置文件，按自己的口味增删信源、改标题或调整截稿时间：
 
 ```sh
-./bin/ai-brief init > ai-brief.json
-./bin/ai-brief sources -config ai-brief.json
+./bin/zao init > zao.json
+./bin/zao sources -config zao.json
 ```
 
-默认启用 64 个一手官方源（厂商博客、开源仓库 Releases、研究机构索引），公开示例里关闭了第三方聚合站索引，省去上游改版带来的麻烦。新增自定义源前，可以用 `ai-brief sources -check <RSS地址>` 先试抓一次。
+默认启用 64 个一手官方源（厂商博客、开源仓库 Releases、研究机构索引），公开示例里关闭了第三方聚合站索引，省去上游改版带来的麻烦。新增自定义源前，可以用 `zao sources -check <RSS地址>` 先试抓一次。
 
 接着配置任意兼容 OpenAI Chat Completions 且支持 JSON 输出的模型：
 
 ```sh
-export AI_BRIEF_ENDPOINT="https://your-provider.example/v1/chat/completions"
-export AI_BRIEF_MODEL="your-model"
-export AI_BRIEF_API_KEY="your-key"
+export ZAO_ENDPOINT="https://your-provider.example/v1/chat/completions"
+export ZAO_MODEL="your-model"
+export ZAO_API_KEY="your-key"
 ```
 
 想省心的话，一条命令就能把采集、撰稿、存档和建站走完：
 
 ```sh
-./bin/ai-brief run -config ai-brief.json -editions editions -site dist -v
+./bin/zao run -config zao.json -editions editions -site dist -v
 ```
 
 如果习惯发之前自己看一眼，可以把步骤拆开：
 
 ```sh
 # 1. 采集候选并生成初稿（-mode deep 会对入选条目补抓正文，-mode brief 为单次快讯）
-./bin/ai-brief collect -config ai-brief.json > candidates.json
-./bin/ai-brief generate -config ai-brief.json -mode deep -v < candidates.json > brief.json
+./bin/zao collect -config zao.json > candidates.json
+./bin/zao generate -config zao.json -mode deep -v < candidates.json > brief.json
 
 # 2. 打开本地审稿台（仅监听 127.0.0.1），核对候选池遗漏、改字、调序、一键复制公众号排版
-./bin/ai-brief serve -file brief.json -candidates candidates.json
+./bin/zao serve -file brief.json -candidates candidates.json
 
 # 3. 满意后归档、更新站点、出卡片，有需要再推到群里
-./bin/ai-brief run -config ai-brief.json -from-edition brief.json -editions editions -site dist -cards cards
+./bin/zao run -config zao.json -from-edition brief.json -editions editions -site dist -cards cards
 ```
 
-只有 `generate` 和可选的 `illustrate` 会请求模型。想给头条配一张无文字插画时，可以先跑 `./bin/ai-brief illustrate -dry-run < brief.json` 看看提示词，满意再接生图接口。推送支持飞书、钉钉、Telegram 和通用 Webhook，同样支持 `-dry-run` 预演。
+只有 `generate` 和可选的 `illustrate` 会请求模型。想给头条配一张无文字插画时，可以先跑 `./bin/zao illustrate -dry-run < brief.json` 看看提示词，满意再接生图接口。推送支持飞书、钉钉、Telegram 和通用 Webhook，同样支持 `-dry-run` 预演。
 
 ## 几点克制
 
@@ -148,7 +148,7 @@ export AI_BRIEF_API_KEY="your-key"
 
 ## 放上 GitHub Pages
 
-仓库里已经带了 [.github/workflows/daily-brief.yml](.github/workflows/daily-brief.yml)。Fork 后在仓库 Secrets 里填好 `AI_BRIEF_ENDPOINT`、`AI_BRIEF_MODEL`、`AI_BRIEF_API_KEY`，再把 Pages 的 Source 改成 **GitHub Actions**，每天早上七点就会自动归档并更新站点。
+仓库里已经带了 [.github/workflows/daily-brief.yml](.github/workflows/daily-brief.yml)。Fork 后在仓库 Secrets 里填好 `ZAO_ENDPOINT`、`ZAO_MODEL`、`ZAO_API_KEY`，再把 Pages 的 Source 改成 **GitHub Actions**，每天早上七点就会自动归档并更新站点。
 
 想一起修修补补，见 [CONTRIBUTING.md](CONTRIBUTING.md)。运行 `make check` 可执行全部测试和静态检查。
 

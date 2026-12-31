@@ -1,8 +1,8 @@
 /bin/
 /dist/
 /cards/
-/.ai-brief/
-/ai-brief
+/.zao/
+/zao
 /*.json
 *.png
 !docs/previews/*.png

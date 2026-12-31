@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
-	"github.com/toszyrt/ai-brief/internal/notify"
-	"github.com/toszyrt/ai-brief/internal/render"
-	"github.com/toszyrt/ai-brief/internal/source"
+	"github.com/toszyrt/zao/internal/brief"
+	"github.com/toszyrt/zao/internal/notify"
+	"github.com/toszyrt/zao/internal/render"
+	"github.com/toszyrt/zao/internal/source"
 )
 
 func example(t *testing.T) []byte {
@@ -72,7 +72,7 @@ func TestOfflineDemoAndRender(t *testing.T) {
 		{[]string{"demo", "-sample", "juya", "-format", "markdown"}, "## 概览"},
 		{[]string{"demo", "-sample", "juya", "-format", "wechat"}, "参考链接"},
 		{[]string{"demo", "-sample", "juya", "-format", "html"}, "今日目录"},
-		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "swiss"}, "AI-BRIEF / SWISS INDEX"},
+		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "swiss"}, "ZAO / SWISS INDEX"},
 		{[]string{"demo", "-sample", "juya", "-format", "html", "-theme", "obsidian"}, "NOCTURNE EDITION"},
 	} {
 		var got bytes.Buffer
@@ -132,7 +132,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 	}
 	siteOutDir := t.TempDir()
 	var siteMsg bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"site", "-in", inDir, "-out", siteOutDir, "-base-url", "https://example.github.io/ai-brief"}, nil, &siteMsg); err != nil {
+	if err := cmd.run(t.Context(), []string{"site", "-in", inDir, "-out", siteOutDir, "-base-url", "https://example.github.io/zao"}, nil, &siteMsg); err != nil {
 		t.Fatalf("site failed: %v", err)
 	}
 	for _, rel := range []string{"index.html", "rss.xml", "archive.json", "issues/2026-06-18.md", "issues/2026-06-18.wechat.html"} {
@@ -143,7 +143,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 
 	// Notify dry-run
 	var notifyOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"notify", "-channel", "feishu", "-dry-run", "-site-url", "https://example.github.io/ai-brief"}, bytes.NewReader(juyaRaw), &notifyOut); err != nil {
+	if err := cmd.run(t.Context(), []string{"notify", "-channel", "feishu", "-dry-run", "-site-url", "https://example.github.io/zao"}, bytes.NewReader(juyaRaw), &notifyOut); err != nil {
 		t.Fatalf("notify dry-run failed: %v", err)
 	}
 	if !json.Valid(notifyOut.Bytes()) || !strings.Contains(notifyOut.String(), `"msg_type": "interactive"`) {
@@ -152,7 +152,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 
 	// Notify real send redacts webhook errors
 	cmd.getenv = func(k string) string {
-		if k == "AI_BRIEF_NOTIFY_WEBHOOK" {
+		if k == "ZAO_NOTIFY_WEBHOOK" {
 			return "https://hooks.example/secret-token"
 		}
 		return ""
@@ -180,13 +180,13 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 
 	// Sources inspector
 	var srcOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"sources", "-config", "configs/ai-brief.example.json", "-json"}, nil, &srcOut); err != nil || !json.Valid(srcOut.Bytes()) || strings.Contains(srcOut.String(), `"third-party-index"`) {
+	if err := cmd.run(t.Context(), []string{"sources", "-config", "configs/zao.example.json", "-json"}, nil, &srcOut); err != nil || !json.Valid(srcOut.Bytes()) || strings.Contains(srcOut.String(), `"third-party-index"`) {
 		t.Fatalf("sources inspection failed: %v", err)
 	}
 
 	// Illustrate dry-run
 	var illOut bytes.Buffer
-	if err := cmd.run(t.Context(), []string{"illustrate", "-dry-run", "-count", "2", "-style", "juya", "-public-base-url", "https://example.github.io/ai-brief/assets"}, bytes.NewReader(juyaRaw), &illOut); err != nil || !json.Valid(illOut.Bytes()) || !strings.Contains(illOut.String(), "2026-06-18-01.png") {
+	if err := cmd.run(t.Context(), []string{"illustrate", "-dry-run", "-count", "2", "-style", "juya", "-public-base-url", "https://example.github.io/zao/assets"}, bytes.NewReader(juyaRaw), &illOut); err != nil || !json.Valid(illOut.Bytes()) || !strings.Contains(illOut.String(), "2026-06-18-01.png") {
 		t.Fatalf("illustrate dry-run failed: %v %s", err, illOut.String())
 	}
 
@@ -196,7 +196,7 @@ func TestInitSiteAndNotifyCLI(t *testing.T) {
 	runCardsDir := filepath.Join(t.TempDir(), "cards")
 	var runOut bytes.Buffer
 	if err := cmd.run(t.Context(), []string{
-		"run", "-config", "configs/ai-brief.example.json",
+		"run", "-config", "configs/zao.example.json",
 		"-from-edition", "examples/juya-demo.json",
 		"-editions", runEdDir, "-site", runSiteDir, "-cards", runCardsDir,
 	}, nil, &runOut); err != nil {
@@ -227,7 +227,7 @@ func TestPNGRequiresRedirection(t *testing.T) {
 		if err := cmd.run(t.Context(), []string{name}, nil, &out); err == nil || !strings.Contains(err.Error(), "> brief.png") || out.Len() != 0 {
 			t.Fatalf("%s should refuse binary terminal output before reading input: %v", name, err)
 		}
-		if err := cmd.run(t.Context(), []string{name, "--help"}, nil, &out); err != nil || !strings.Contains(out.String(), "ai-brief "+name) {
+		if err := cmd.run(t.Context(), []string{name, "--help"}, nil, &out); err != nil || !strings.Contains(out.String(), "zao "+name) {
 			t.Fatalf("missing help for %s: %v", name, err)
 		}
 	}
@@ -244,7 +244,7 @@ func TestWarmOffline(t *testing.T) {
 		state string
 		retry bool
 	}{
-		{[]string{"warm"}, ".ai-brief", false},
+		{[]string{"warm"}, ".zao", false},
 		{[]string{"warm", "-retry", "-state", "private"}, "private", true},
 	} {
 		calls := 0
@@ -279,7 +279,7 @@ func TestCollectGenerateAndStats(t *testing.T) {
 	t.Chdir(t.TempDir())
 	cmd := commands{collect: func(_ context.Context, state string, now time.Time) (string, []brief.Candidate, error) {
 		info, err := os.Stat(state)
-		if state != ".ai-brief" || err != nil || info.Mode().Perm() != 0700 || now.IsZero() {
+		if state != ".zao" || err != nil || info.Mode().Perm() != 0700 || now.IsZero() {
 			t.Fatal("missing private state")
 		}
 		return sample.Date, sample.Candidates, nil
@@ -292,7 +292,7 @@ func TestCollectGenerateAndStats(t *testing.T) {
 		t.Fatal("unexpected collect payload")
 	}
 	cmd.getenv = func(k string) string {
-		return map[string]string{"AI_BRIEF_ENDPOINT": "https://model.example/api", "AI_BRIEF_MODEL": "demo", "AI_BRIEF_API_KEY": "private-value"}[k]
+		return map[string]string{"ZAO_ENDPOINT": "https://model.example/api", "ZAO_MODEL": "demo", "ZAO_API_KEY": "private-value"}[k]
 	}
 	cmd.generate = func(_ context.Context, cfg brief.ModelConfig, date string, items []brief.Candidate, _ http.RoundTripper) (brief.Edition, error) {
 		if cfg.Endpoint != "https://model.example/api" || cfg.Model != "demo" || cfg.APIKey != "private-value" || cfg.Limit != 30 ||
@@ -323,7 +323,7 @@ func TestHelpAndValidationAreOffline(t *testing.T) {
 	for _, sub := range []string{"init", "demo", "themes", "sources", "warm", "generate", "illustrate", "collect", "render", "site", "serve", "notify", "run", "stats"} {
 		for _, args := range [][]string{{sub, "--help"}, {"help", sub}, {sub, "help"}} {
 			var out bytes.Buffer
-			if err := cmd.run(t.Context(), args, nil, &out); err != nil || !strings.Contains(out.String(), "ai-brief "+sub) {
+			if err := cmd.run(t.Context(), args, nil, &out); err != nil || !strings.Contains(out.String(), "zao "+sub) {
 				t.Fatalf("help %v: %v", args, err)
 			}
 		}

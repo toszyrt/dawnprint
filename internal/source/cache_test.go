@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 func cacheItem(at time.Time, slug, title string) string {

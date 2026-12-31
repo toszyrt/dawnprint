@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

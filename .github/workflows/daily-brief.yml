@@ -25,30 +25,30 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Build ai-brief
+      - name: Build zao
         run: make build
 
       - name: Run daily brief pipeline
         env:
-          AI_BRIEF_ENDPOINT: ${{ secrets.AI_BRIEF_ENDPOINT }}
-          AI_BRIEF_MODEL: ${{ secrets.AI_BRIEF_MODEL }}
-          AI_BRIEF_API_KEY: ${{ secrets.AI_BRIEF_API_KEY }}
-          AI_BRIEF_NOTIFY_WEBHOOK: ${{ secrets.AI_BRIEF_NOTIFY_WEBHOOK }}
-          AI_BRIEF_TELEGRAM_TOKEN: ${{ secrets.AI_BRIEF_TELEGRAM_TOKEN }}
-          AI_BRIEF_TELEGRAM_CHAT_ID: ${{ secrets.AI_BRIEF_TELEGRAM_CHAT_ID }}
+          ZAO_ENDPOINT: ${{ secrets.ZAO_ENDPOINT }}
+          ZAO_MODEL: ${{ secrets.ZAO_MODEL }}
+          ZAO_API_KEY: ${{ secrets.ZAO_API_KEY }}
+          ZAO_NOTIFY_WEBHOOK: ${{ secrets.ZAO_NOTIFY_WEBHOOK }}
+          ZAO_TELEGRAM_TOKEN: ${{ secrets.ZAO_TELEGRAM_TOKEN }}
+          ZAO_TELEGRAM_CHAT_ID: ${{ secrets.ZAO_TELEGRAM_CHAT_ID }}
         run: |
-          mkdir -m 700 -p .ai-brief
-          chmod 700 .ai-brief
-          ARGS="-state .ai-brief -editions editions -site dist -v"
-          if [ -f ai-brief.json ]; then ARGS="$ARGS -config ai-brief.json"; fi
+          mkdir -m 700 -p .zao
+          chmod 700 .zao
+          ARGS="-state .zao -editions editions -site dist -v"
+          if [ -f zao.json ]; then ARGS="$ARGS -config zao.json"; fi
           if [ -n "${{ github.event.inputs.mode }}" ]; then ARGS="$ARGS -mode ${{ github.event.inputs.mode }}"; fi
-          if [ -n "$AI_BRIEF_NOTIFY_WEBHOOK" ] || [ -n "$AI_BRIEF_TELEGRAM_TOKEN" ]; then
+          if [ -n "$ZAO_NOTIFY_WEBHOOK" ] || [ -n "$ZAO_TELEGRAM_TOKEN" ]; then
             ARGS="$ARGS -notify"
-            if [ -n "${{ vars.AI_BRIEF_NOTIFY_CHANNEL }}" ]; then
-              ARGS="$ARGS -channel ${{ vars.AI_BRIEF_NOTIFY_CHANNEL }}"
+            if [ -n "${{ vars.ZAO_NOTIFY_CHANNEL }}" ]; then
+              ARGS="$ARGS -channel ${{ vars.ZAO_NOTIFY_CHANNEL }}"
             fi
           fi
-          ./bin/ai-brief run $ARGS > /tmp/run-report.json
+          ./bin/zao run $ARGS > /tmp/run-report.json
           cat /tmp/run-report.json
 
       - name: Commit daily archive

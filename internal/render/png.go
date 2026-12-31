@@ -25,11 +25,11 @@ const (
 )
 
 func findBrowser() (string, error) {
-	if name := os.Getenv("AI_BRIEF_BROWSER"); name != "" {
+	if name := os.Getenv("ZAO_BROWSER"); name != "" {
 		if path, err := exec.LookPath(name); err == nil {
 			return filepath.Abs(path)
 		}
-		return "", errors.New("AI_BRIEF_BROWSER 未指向可执行的浏览器")
+		return "", errors.New("ZAO_BROWSER 未指向可执行的浏览器")
 	}
 	for _, name := range []string{
 		"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
@@ -41,7 +41,7 @@ func findBrowser() (string, error) {
 			return filepath.Abs(path)
 		}
 	}
-	return "", errors.New("未找到 Chromium、Chrome 或 Edge，请设置 AI_BRIEF_BROWSER")
+	return "", errors.New("未找到 Chromium、Chrome 或 Edge，请设置 ZAO_BROWSER")
 }
 
 var measuredHeight = regexp.MustCompile(`data-brief-height="([0-9]+)"`)
@@ -75,7 +75,7 @@ func rasterize(ctx context.Context, w io.Writer, html []byte) error {
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "ai-brief-*")
+	dir, err := os.MkdirTemp("", "zao-*")
 	if err != nil {
 		return err
 	}

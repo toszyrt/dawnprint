@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 type rtFunc func(*http.Request) (*http.Response, error)
@@ -58,7 +58,7 @@ func TestBuildPlanAndGenerate(t *testing.T) {
 		Style:         StyleJuya,
 		Count:         2,
 		OutDir:        outDir,
-		PublicBaseURL: "https://demo.github.io/ai-brief/assets",
+		PublicBaseURL: "https://demo.github.io/zao/assets",
 	}
 	updated, plan, err := Generate(t.Context(), cfg, ed, tr)
 	if err != nil {
@@ -67,8 +67,8 @@ func TestBuildPlanAndGenerate(t *testing.T) {
 	if len(plan) != 2 {
 		t.Fatalf("expected 2 generated illustrations, got %d", len(plan))
 	}
-	if updated.Articles[0].ImageURL != "https://demo.github.io/ai-brief/assets/2026-12-29-01.png" ||
-		updated.Articles[1].ImageURL != "https://demo.github.io/ai-brief/assets/2026-12-29-02.png" ||
+	if updated.Articles[0].ImageURL != "https://demo.github.io/zao/assets/2026-12-29-01.png" ||
+		updated.Articles[1].ImageURL != "https://demo.github.io/zao/assets/2026-12-29-02.png" ||
 		updated.Articles[2].ImageURL != "" {
 		t.Fatalf("unexpected image URLs: %+v", updated.Articles)
 	}

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 type jsonFeedDoc struct {
@@ -71,7 +71,7 @@ func RenderJSONFeed(editions []Edition, meta SiteMeta) ([]byte, error) {
 			itemURL = meta.BaseURL + "/issues/" + e.Date + ".html"
 		}
 		items = append(items, jsonFeedItem{
-			ID:            "ai-brief:" + e.Date,
+			ID:            "zao:" + e.Date,
 			URL:           itemURL,
 			Title:         fmt.Sprintf("%s %s（%d 则）", editionTitle(e), e.Date, len(e.Articles)),
 			Summary:       e.Articles[0].Title,

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/toszyrt/ai-brief/internal/brief"
+	"github.com/toszyrt/zao/internal/brief"
 )
 
 // SiteMeta configures public metadata for RSS, JSON Feed, and static archive sites.
@@ -115,7 +115,7 @@ func RenderRSS(editions []Edition, meta SiteMeta) ([]byte, error) {
 		items = append(items, rssItem{
 			Title:       fmt.Sprintf("%s %s（%d 则）", editionTitle(e), e.Date, len(e.Articles)),
 			Link:        issueLink,
-			GUID:        rssGUID{IsPermaLink: guidPerma, Value: "ai-brief:" + e.Date},
+			GUID:        rssGUID{IsPermaLink: guidPerma, Value: "zao:" + e.Date},
 			PubDate:     pub.Format(time.RFC1123Z),
 			Description: rssCDATA{Value: string(htmlBody)},
 		})
@@ -123,7 +123,7 @@ func RenderRSS(editions []Edition, meta SiteMeta) ([]byte, error) {
 
 	channelLink := meta.BaseURL
 	if channelLink == "" {
-		channelLink = "https://github.com/toszyrt/ai-brief"
+		channelLink = "https://github.com/toszyrt/zao"
 	}
 	var atomSelf *rssAtomLink
 	if meta.BaseURL != "" {
